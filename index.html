@@ -2923,5 +2923,19 @@
       switchTab('today');
     });
   </script>
+  <script>
+  if (
+    'serviceWorker' in navigator &&
+    (location.protocol === 'https:' ||
+      location.hostname === 'localhost' ||
+      location.hostname === '127.0.0.1')
+  ) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker
+        .register('./sw.js', { scope: './' })
+        .catch((err) => console.warn('离线缓存注册失败：', err));
+    });
+  }
+</script>
 </body>
 </html>
