@@ -1,0 +1,22 @@
+{
+  "name": "日课志 · 堪炉数字书房",
+  "short_name": "日课志",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#E6E0D3",
+  "theme_color": "#E6E0D3",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
