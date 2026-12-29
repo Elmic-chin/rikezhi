@@ -1,0 +1,3687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>日课志 · 堪炉数字书房</title>
+  <meta name="description" content="纯本地阅读打卡与日课手账，100% 离线隐私存储。" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="日课志" />
+  <meta name="theme-color" id="metaThemeColor" content="#191817" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+
+  <!-- 防白闪主题初始化 -->
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('rikezhi_theme_v1');
+        if (t === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          var meta = document.getElementById('metaThemeColor');
+          if (meta) meta.setAttribute('content', '#0F1012');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    :root {
+      /* === Monocle 实体纸刊 × 包豪斯三原形色卡（哑光炭黑 × 暖琥珀橙 × 普鲁士蓝 × 朱砂红） === */
+      --bg-canvas: #EDE8DC;
+      --bg-card: #FAF7F0;
+      --bg-input: #F2EDE2;
+      --bg-subtle: #E4DDD0;
+
+      --ink-black: #191817;
+      --ink-primary: #1B1C1E;
+      --ink-secondary: #535049;
+      --ink-muted: #7F7A70;
+
+      --hairline: rgba(25, 24, 23, 0.14);
+      --hairline-strong: rgba(25, 24, 23, 0.28);
+
+      /* Monocle 暖琥珀橙（实体封面主色） */
+      --m-orange: #EB8317;
+      --m-orange-hover: #D6740E;
+      --m-orange-soft: rgba(235, 131, 23, 0.15);
+      --m-orange-ink: #191817;
+
+      /* 普鲁士蓝 */
+      --m-blue: #1D3549;
+      --m-blue-hover: #142636;
+      --m-blue-light: #4E82A8;
+      --m-blue-soft: rgba(29, 53, 73, 0.10);
+
+      /* 朱砂红（超额 / 达标印章） */
+      --m-cinnabar: #C94332;
+      --m-cinnabar-soft: rgba(201, 67, 50, 0.12);
+
+      /* 全炭黑侧栏与报头 */
+      --rail-bg: #191817;
+      --rail-panel: #22211F;
+      --rail-ink: #F4EFE6;
+      --rail-muted: #9B958A;
+      --rail-line: rgba(244, 239, 230, 0.13);
+
+      --kpi-bg: #1D3549;
+      --kpi-ink: #F7F3EA;
+      --kpi-muted: rgba(247, 243, 234, 0.68);
+      --kpi-line: rgba(247, 243, 234, 0.16);
+
+      --shadow-card: 0 1px 2px rgba(25, 24, 23, 0.05);
+      --shadow-modal: 0 22px 52px rgba(14, 15, 16, 0.36);
+
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+      --radius-sm: 3px;
+      --radius-md: 5px;
+      --rail-width: 252px;
+      --bottom-nav-h: 60px;
+    }
+
+    [data-theme="dark"] {
+      /* === 松烟夜读 === */
+      --bg-canvas: #111214;
+      --bg-card: #1A1B1E;
+      --bg-input: #222428;
+      --bg-subtle: #292C31;
+
+      --ink-black: #0D0E0F;
+      --ink-primary: #EAE4D7;
+      --ink-secondary: #A9A396;
+      --ink-muted: #787369;
+
+      --hairline: rgba(234, 228, 215, 0.11);
+      --hairline-strong: rgba(234, 228, 215, 0.24);
+
+      --m-orange: #F29124;
+      --m-orange-hover: #FF9F33;
+      --m-orange-soft: rgba(242, 145, 36, 0.16);
+      --m-orange-ink: #111214;
+
+      --m-blue: #355C7D;
+      --m-blue-hover: #426E94;
+      --m-blue-light: #649AC2;
+      --m-blue-soft: rgba(100, 154, 194, 0.16);
+
+      --m-cinnabar: #DC5C4B;
+      --m-cinnabar-soft: rgba(220, 92, 75, 0.18);
+
+      --rail-bg: #0E0F10;
+      --rail-panel: #17181A;
+      --rail-ink: #EAE4D7;
+      --rail-muted: #847F75;
+      --rail-line: rgba(234, 228, 215, 0.11);
+
+      --kpi-bg: #172A3A;
+      --kpi-ink: #F2ECE0;
+      --kpi-muted: rgba(242, 236, 224, 0.68);
+      --kpi-line: rgba(242, 236, 224, 0.14);
+
+      --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.32);
+      --shadow-modal: 0 24px 56px rgba(0, 0, 0, 0.62);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.62;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; }
+
+    /* === 微信防清缓存提示条 === */
+    .wx-banner {
+      display: none;
+      background: var(--m-orange);
+      color: var(--m-orange-ink);
+      border-bottom: 2px solid var(--ink-black);
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .wx-banner.show { display: flex; }
+    .wx-banner button {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border: 1.5px solid var(--ink-black);
+      border-radius: 2px;
+      color: var(--ink-black);
+    }
+
+    /* === 主框架 === */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* === 宽屏全炭黑侧边轨（Monocle Charcoal × Amber Orange × Bauhaus Triad） === */
+    .side-rail {
+      display: none;
+      width: var(--rail-width);
+      flex-shrink: 0;
+      background: var(--rail-bg);
+      color: var(--rail-ink);
+      border-right: 3px solid var(--m-orange);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px 16px 18px;
+      z-index: 20;
+    }
+
+    .rail-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--rail-line);
+      margin-bottom: 14px;
+    }
+
+    .brand-mark-box {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--m-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(235, 131, 23, 0.55);
+    }
+    .brand-mark-box.sm { width: 32px; height: 32px; }
+    .brand-mark-box.lg { width: 46px; height: 46px; }
+    .brand-mark-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .brand-title-wrap h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1.15;
+      color: var(--rail-ink);
+    }
+
+    .brand-title-wrap .issue-sub {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 1px 6px;
+      background: var(--m-orange);
+      color: var(--m-orange-ink);
+      font-family: Georgia, serif;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      border-radius: 2px;
+    }
+
+    /* 侧栏主导航（带右侧实时微数字） */
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 14px;
+    }
+
+    .rail-nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--rail-muted);
+      border-left: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .rail-nav-btn:hover { background: rgba(255, 255, 255, 0.05); color: var(--rail-ink); }
+    .rail-nav-btn.active {
+      background: rgba(235, 131, 23, 0.13);
+      color: var(--rail-ink);
+      font-weight: 600;
+      border-left-color: var(--m-orange);
+    }
+
+    .rail-nav-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--rail-muted);
+    }
+    .rail-nav-btn.active .rail-nav-meta { color: var(--m-orange); font-weight: 700; }
+
+    /* === 方案 A：包豪斯三原形 28 天达标矩阵（▲超额 ■达标 ●未满 ○休假） === */
+    .bauhaus-panel {
+      background: var(--rail-panel);
+      border: 1px solid var(--rail-line);
+      border-radius: var(--radius-sm);
+      padding: 11px 11px 10px;
+      margin-bottom: 14px;
+    }
+
+    .bauhaus-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .bauhaus-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--rail-ink);
+    }
+
+    .bauhaus-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--m-orange);
+    }
+
+    .bauhaus-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .b-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(244, 239, 230, 0.035);
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .b-cell:hover {
+      border-color: rgba(244, 239, 230, 0.35);
+      transform: scale(1.08);
+    }
+    .b-cell.is-today {
+      border-color: var(--m-orange);
+      background: rgba(235, 131, 23, 0.14);
+    }
+    .b-cell svg {
+      width: 12px;
+      height: 12px;
+      display: block;
+    }
+
+    .bauhaus-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px solid var(--rail-line);
+      font-size: 10px;
+      color: var(--rail-muted);
+    }
+
+    .b-leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .b-leg-item svg { width: 8px; height: 8px; display: block; }
+
+    /* 侧栏「案头在读」精简列表 */
+    .rail-shelf {
+      margin-bottom: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--rail-line);
+    }
+    .rail-shelf-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      color: var(--rail-muted);
+      margin-bottom: 7px;
+    }
+    .rail-shelf-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      padding: 5px 6px;
+      border-radius: 2px;
+      font-size: 12px;
+      color: var(--rail-ink);
+    }
+    .rail-shelf-item:hover { background: rgba(255, 255, 255, 0.05); }
+    .rail-shelf-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rail-shelf-mins {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--rail-muted);
+      flex-shrink: 0;
+    }
+
+    .rail-cta {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--m-orange);
+      color: var(--m-orange-ink);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      transition: background-color 0.15s ease;
+    }
+    .rail-cta:hover { background: var(--m-orange-hover); }
+
+    .rail-footer {
+      border-top: 1px solid var(--rail-line);
+      padding-top: 12px;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .rail-theme-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border: 1px solid var(--rail-line);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--rail-ink);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .rail-theme-btn:hover { border-color: var(--m-orange); }
+
+    .colophon { font-size: 11px; color: var(--rail-muted); letter-spacing: 0.06em; line-height: 1.5; }
+    .colophon strong { color: var(--rail-ink); font-weight: 600; }
+
+    /* === 主内容舞台 === */
+    .main-stage {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 20px);
+    }
+
+    /* === 移动端炭黑报头 === */
+    .mobile-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--rail-bg);
+      color: var(--rail-ink);
+      border-bottom: 3px solid var(--m-orange);
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 15px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mobile-brand { display: flex; align-items: center; gap: 10px; }
+    .mobile-brand-text { display: flex; flex-direction: column; }
+    .mobile-brand-text .title { font-family: var(--font-serif); font-size: 18px; font-weight: 700; letter-spacing: 0.14em; line-height: 1.15; color: var(--rail-ink); }
+    .mobile-brand-text .date-line { font-family: var(--font-mono); font-size: 10.5px; color: var(--m-orange); letter-spacing: 0.05em; }
+
+    .header-actions { display: flex; align-items: center; gap: 7px; }
+    .icon-pill-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(244, 239, 230, 0.28);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--rail-ink);
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .icon-pill-btn.orange {
+      background: var(--m-orange);
+      border-color: var(--m-orange);
+      color: var(--m-orange-ink);
+      font-weight: 700;
+    }
+    .icon-pill-btn:active { transform: scale(0.97); }
+
+    .view-container {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 15px 14px 20px;
+    }
+
+    /* === 移动端紧凑包豪斯 28 天条（14×2，宽屏自动隐藏改由左侧栏显示） === */
+    .mobile-bauhaus-strip {
+      background: var(--rail-bg);
+      color: var(--rail-ink);
+      border: 1px solid var(--ink-black);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px 9px;
+      margin-bottom: 14px;
+    }
+    .mobile-bauhaus-strip .bauhaus-grid {
+      grid-template-columns: repeat(14, 1fr);
+      gap: 3px;
+    }
+    .mobile-bauhaus-strip .b-cell svg { width: 10px; height: 10px; }
+
+    /* === 顶栏三格核心指标条（普鲁士蓝底 × 暖橙标签 × 暖白大字） === */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--kpi-bg);
+      color: var(--kpi-ink);
+      border: 1px solid var(--ink-black);
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .kpi-cell { padding: 13px 11px; display: flex; flex-direction: column; justify-content: space-between; }
+    .kpi-cell + .kpi-cell { border-left: 1px solid var(--kpi-line); }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--m-orange);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .kpi-label .en { font-family: Georgia, serif; font-size: 9.5px; color: var(--kpi-muted); letter-spacing: 0.08em; display: none; }
+    .kpi-value { font-family: var(--font-serif); font-size: 23px; font-weight: 700; color: var(--kpi-ink); line-height: 1.24; margin-top: 5px; }
+    .kpi-value small { font-family: var(--font-sans); font-size: 12px; font-weight: 400; color: var(--kpi-muted); margin-left: 2px; }
+    .kpi-sub { font-size: 11px; color: var(--kpi-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* === 杂志对开双栏 === */
+    .spread-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    .spread-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+    /* === 纸刊卡片（带 Monocle 封面同款白底黑字序号方格） === */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline-strong);
+      border-top: 3px solid var(--ink-black);
+      border-radius: var(--radius-sm);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .card.accent-orange { border-top-color: var(--m-orange); }
+    .card.accent-blue { border-top-color: var(--m-blue); }
+    .card.accent-black { border-top-color: var(--ink-black); }
+    [data-theme="dark"] .card.accent-black { border-top-color: var(--ink-secondary); }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .card-title-group { display: flex; align-items: center; gap: 9px; min-width: 0; }
+
+    /* Monocle 封面序号小方格 */
+    .monocle-num {
+      width: 21px;
+      height: 21px;
+      border-radius: 2px;
+      background: var(--ink-black);
+      color: #F7F3EA;
+      font-family: Georgia, serif;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card.accent-orange .monocle-num { background: var(--m-orange); color: var(--m-orange-ink); }
+    .card.accent-blue .monocle-num { background: var(--m-blue); color: #F7F3EA; }
+    [data-theme="dark"] .card.accent-black .monocle-num { background: #EAE4D7; color: #111214; }
+
+    .card-title { margin: 0; font-family: var(--font-serif); font-size: 16.5px; font-weight: 700; letter-spacing: 0.08em; }
+    .card-kicker { font-family: Georgia, serif; font-size: 10px; letter-spacing: 0.12em; color: var(--ink-muted); text-transform: uppercase; display: none; }
+
+    .card-action-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--m-blue);
+      border-bottom: 1.5px solid var(--m-orange);
+      padding-bottom: 1px;
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .card-action-link { color: var(--m-orange); }
+    .card-action-link:hover { opacity: 0.82; }
+
+    /* === 今日阅读主区 === */
+    .reading-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .reading-big-num { font-family: var(--font-serif); font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--ink-primary); }
+    .reading-big-num span { font-family: var(--font-sans); font-size: 13px; font-weight: 500; color: var(--ink-secondary); margin-left: 5px; }
+
+    .status-seal {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 2px;
+      font-family: var(--font-serif);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      border: 1.5px solid var(--m-blue-light);
+      color: var(--m-blue);
+      background: var(--m-blue-soft);
+    }
+    [data-theme="dark"] .status-seal { color: var(--m-blue-light); }
+
+    .status-seal.done {
+      border-color: var(--m-orange);
+      color: #B45B00;
+      background: var(--m-orange-soft);
+    }
+    [data-theme="dark"] .status-seal.done { color: var(--m-orange); }
+
+    .status-seal.over {
+      border-color: var(--m-cinnabar);
+      color: var(--m-cinnabar);
+      background: var(--m-cinnabar-soft);
+    }
+
+    .status-seal.rest {
+      border-color: var(--ink-muted);
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+    }
+
+    .progress-track { height: 7px; background: var(--bg-subtle); border-radius: 2px; overflow: hidden; margin-bottom: 16px; }
+    .progress-fill { height: 100%; background: var(--m-blue-light); width: 0%; transition: width 0.35s ease; }
+    .progress-fill.done { background: var(--m-orange); }
+    .progress-fill.over { background: var(--m-cinnabar); }
+    .progress-fill.rest { background: var(--ink-muted); }
+
+    /* 计时器条 */
+    .timer-box {
+      background: var(--bg-input);
+      border: 1px solid var(--hairline-strong);
+      border-left: 4px solid var(--m-blue);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .timer-readout { font-family: var(--font-mono); font-size: 25px; font-weight: 700; letter-spacing: 0.04em; color: var(--ink-primary); }
+    .timer-status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-muted); margin-right: 6px; vertical-align: middle; }
+    .timer-status-dot.running { background: var(--m-cinnabar); box-shadow: 0 0 0 4px var(--m-cinnabar-soft); }
+
+    /* 快捷时长行 */
+    .quick-mins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .quick-min-btn {
+      padding: 9px 4px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--hairline-strong);
+      background: var(--bg-card);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+    .quick-min-btn:hover { background: var(--m-orange); border-color: var(--ink-black); color: var(--m-orange-ink); }
+    .quick-min-btn:active { transform: translateY(1px); }
+
+    .quick-book-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .quick-book-row .select-ctrl { flex: 1; }
+
+    .streak-pill {
+      flex-shrink: 0;
+      padding: 4px 9px;
+      border-radius: 2px;
+      background: var(--ink-black);
+      color: var(--m-orange);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    /* 折叠补录区 */
+    .fold-details { border-top: 1px dashed var(--hairline-strong); padding-top: 10px; margin-top: 4px; }
+    .fold-summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 500; color: var(--ink-secondary); user-select: none; padding: 2px 0; }
+    .fold-summary::-webkit-details-marker { display: none; }
+    .fold-summary .caret { font-size: 11px; color: var(--ink-muted); transition: transform 0.18s ease; }
+    .fold-details[open] .fold-summary .caret { transform: rotate(180deg); }
+    .fold-body { padding-top: 12px; }
+
+    /* === 按钮体系 === */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      transition: all 0.14s ease;
+    }
+    .btn:hover { border-color: var(--ink-primary); }
+    .btn:active { transform: translateY(1px); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .btn-black { background: var(--ink-black); border-color: var(--ink-black); color: #F7F3EA; }
+    [data-theme="dark"] .btn-black { background: #EAE4D7; border-color: #EAE4D7; color: #111214; }
+
+    .btn-blue { background: var(--m-blue); border-color: var(--m-blue); color: #F7F3EA; }
+    .btn-blue:hover { background: var(--m-blue-hover); border-color: var(--m-blue-hover); }
+
+    .btn-orange { background: var(--m-orange); border-color: var(--m-orange); color: var(--m-orange-ink); font-weight: 700; }
+    .btn-orange:hover { background: var(--m-orange-hover); border-color: var(--m-orange-hover); }
+
+    .btn-cinnabar { background: var(--m-cinnabar); border-color: var(--m-cinnabar); color: #FAF6F0; }
+    .btn-ghost { background: transparent; border-color: var(--hairline); color: var(--ink-secondary); font-weight: 500; }
+    .btn-danger-outline { background: transparent; border-color: var(--m-cinnabar); color: var(--m-cinnabar); }
+
+    /* 表单控件 */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .field-label { font-size: 11.5px; font-weight: 600; color: var(--ink-secondary); letter-spacing: 0.04em; }
+
+    .input-ctrl, .select-ctrl, .textarea-ctrl {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-input);
+      color: var(--ink-primary);
+      font-size: 16px;
+      outline: none;
+    }
+    .input-ctrl:focus, .select-ctrl:focus, .textarea-ctrl:focus { border-color: var(--m-orange); }
+    .textarea-ctrl { resize: vertical; min-height: 86px; line-height: 1.65; }
+
+    /* === 附加日课卡片（打卡 / 计数 / 计时三形态） === */
+    .habit-card {
+      background: var(--bg-input);
+      border: 1px solid var(--hairline-strong);
+      border-left: 4px solid var(--m-orange);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .habit-card.hc-orange { border-left-color: var(--m-orange); }
+    .habit-card.hc-blue { border-left-color: var(--m-blue); }
+    .habit-card.hc-black { border-left-color: var(--ink-black); }
+    .habit-card.hc-cinnabar { border-left-color: var(--m-cinnabar); }
+    [data-theme="dark"] .habit-card.hc-black { border-left-color: var(--ink-secondary); }
+    .habit-card.is-done { background: var(--m-orange-soft); }
+
+    .habit-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .habit-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .habit-name { font-family: var(--font-serif); font-size: 15px; font-weight: 700; color: var(--ink-primary); }
+    .habit-type-tag { font-family: var(--font-mono); font-size: 10px; padding: 1px 6px; border-radius: 2px; background: var(--bg-subtle); color: var(--ink-secondary); }
+    .habit-note-line { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+    .habit-stat-badge { font-family: var(--font-mono); font-size: 11px; color: var(--ink-secondary); white-space: nowrap; flex-shrink: 0; }
+    .habit-stat-badge strong { color: var(--ink-primary); }
+
+    .habit-bar-track { height: 5px; background: var(--bg-subtle); border-radius: 2px; overflow: hidden; }
+    .habit-bar-fill { height: 100%; background: var(--m-blue); transition: width 0.25s ease; }
+    .habit-card.hc-orange .habit-bar-fill { background: var(--m-orange); }
+    .habit-card.hc-cinnabar .habit-bar-fill { background: var(--m-cinnabar); }
+    .habit-card.hc-black .habit-bar-fill { background: var(--ink-primary); }
+    .habit-card.is-done .habit-bar-fill { background: var(--m-cinnabar); }
+
+    .habit-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .habit-progress-text { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--ink-primary); }
+    .habit-stepper { display: inline-flex; align-items: center; gap: 6px; }
+
+    .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .preset-chip { padding: 4px 9px; border-radius: 2px; border: 1px solid var(--hairline-strong); background: var(--bg-input); font-size: 12px; color: var(--ink-secondary); }
+    .preset-chip:hover { background: var(--m-orange); border-color: var(--ink-black); color: var(--m-orange-ink); }
+
+    .color-picker-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .color-opt-btn { padding: 5px 10px; border-radius: 2px; border: 1.5px solid var(--hairline-strong); font-size: 12px; display: inline-flex; align-items: center; gap: 6px; background: var(--bg-input); }
+    .color-opt-btn.active { border-color: var(--ink-primary); box-shadow: inset 0 0 0 1px var(--ink-primary); font-weight: 700; }
+    .color-swatch { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+
+    /* 流水与列表 */
+    .entry-list { display: flex; flex-direction: column; gap: 9px; }
+    .entry-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 9px 11px; background: var(--bg-input); border: 1px solid var(--hairline); border-radius: var(--radius-sm); font-size: 13px; }
+    .entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ink-secondary); font-size: 12px; margin-top: 2px; }
+    .entry-min-badge { font-family: var(--font-mono); font-weight: 700; color: var(--m-blue); font-size: 13.5px; }
+    [data-theme="dark"] .entry-min-badge { color: var(--m-orange); }
+    .book-pill { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 2px; background: var(--m-orange-soft); color: var(--ink-primary); font-size: 11.5px; font-weight: 500; max-width: 100%; }
+
+    /* 4 格自定义灵感标签 */
+    .tag-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+    .tag-slot-btn {
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-input);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.14s ease;
+    }
+    .tag-slot-btn.active { background: var(--ink-black); border-color: var(--ink-black); color: var(--m-orange); }
+    [data-theme="dark"] .tag-slot-btn.active { background: var(--m-orange); border-color: var(--m-orange); color: var(--m-orange-ink); }
+
+    /* 笔记条目 */
+    .note-card { background: var(--bg-input); border: 1px solid var(--hairline); border-left: 3px solid var(--m-blue); border-radius: var(--radius-sm); padding: 11px 12px; }
+    .note-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .note-tag-chip { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 2px; font-size: 11px; font-weight: 700; background: var(--m-blue); color: #F7F3EA; }
+    .note-date { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+    .note-body { font-size: 14px; line-height: 1.72; white-space: pre-wrap; word-break: break-word; color: var(--ink-primary); margin: 0 0 8px; }
+    .note-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    /* 书架 */
+    .book-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 11px; background: var(--bg-input); border: 1px solid var(--hairline); border-radius: var(--radius-sm); }
+    .book-info { min-width: 0; flex: 1; }
+    .book-title { font-family: var(--font-serif); font-weight: 700; font-size: 14.5px; color: var(--ink-primary); word-break: break-word; }
+    .book-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+    .book-status-badge { display: inline-block; padding: 1px 7px; border-radius: 2px; font-size: 11px; font-weight: 700; margin-right: 5px; }
+    .st-reading { background: var(--m-orange); color: var(--m-orange-ink); }
+    .st-finished { background: var(--m-blue); color: #F7F3EA; }
+    .st-paused { background: var(--bg-subtle); color: var(--ink-secondary); }
+
+    /* === 双模月历（与包豪斯三原形完全同源） === */
+    .cal-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .cal-month-title { font-family: var(--font-serif); font-size: 19px; font-weight: 700; letter-spacing: 0.06em; }
+    .cal-grid-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px; text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+
+    .cal-cell {
+      aspect-ratio: 1 / 1.04;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline);
+      background: var(--bg-input);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.14s ease;
+    }
+    .cal-cell.empty { background: transparent; border-color: transparent; pointer-events: none; }
+    .cal-cell.today { border-color: var(--ink-primary); box-shadow: inset 0 0 0 1.5px var(--ink-primary); }
+    .cal-cell.selected { border-color: var(--m-orange); box-shadow: inset 0 0 0 2px var(--m-orange); }
+    .cal-cell.goal-over { background: var(--m-cinnabar-soft); border-color: rgba(201, 67, 50, 0.45); }
+    .cal-cell.goal-met { background: var(--m-orange-soft); border-color: rgba(235, 131, 23, 0.48); }
+    .cal-cell.rest-day { background: var(--bg-subtle); border-color: var(--hairline-strong); }
+    .cal-cell.habit-met { background: var(--m-orange-soft); border-color: rgba(235, 131, 23, 0.55); }
+
+    .cal-day-num { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--ink-secondary); align-self: flex-start; }
+    .cal-stamp { font-family: var(--font-serif); font-size: 13px; font-weight: 700; line-height: 1; }
+    .cal-stamp.over { color: var(--m-cinnabar); }
+    .cal-stamp.met { color: #B85F00; }
+    [data-theme="dark"] .cal-stamp.met { color: var(--m-orange); }
+    .cal-stamp.partial { font-family: var(--font-mono); font-size: 10px; color: var(--m-blue-light); font-weight: 700; }
+    .cal-stamp.rest { color: var(--ink-secondary); border: 1px solid var(--ink-muted); padding: 1px 3px; border-radius: 2px; font-size: 11px; }
+    .cal-stamp.habit { color: var(--ink-primary); }
+
+    .cal-dots { display: flex; gap: 3px; height: 4px; }
+    .cal-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--m-blue); }
+    .cal-dot.habit { background: var(--m-orange); }
+
+    .legend-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 11.5px; color: var(--ink-muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+    /* 移动端底栏 */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 35;
+      background: var(--rail-bg);
+      border-top: 1px solid var(--rail-line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--rail-muted); font-size: 11.5px; border-top: 3px solid transparent; }
+    .bottom-nav-btn.active { color: var(--m-orange); font-weight: 700; border-top-color: var(--m-orange); }
+    .bottom-nav-btn .nav-glyph { font-family: var(--font-serif); font-size: 16px; line-height: 1.1; }
+
+    .mobile-colophon { text-align: center; padding: 16px 12px 6px; font-size: 11px; color: var(--ink-muted); letter-spacing: 0.1em; }
+    .empty-state { padding: 14px 12px; text-align: center; color: var(--ink-muted); font-size: 12.5px; border: 1px dashed var(--hairline-strong); border-radius: var(--radius-sm); }
+    .quiet-empty { padding: 6px 2px; color: var(--ink-muted); font-size: 12.5px; }
+
+    /* 模态框 */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(14, 15, 16, 0.70); z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      width: 100%;
+      max-width: 470px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--ink-black);
+      border-top: 4px solid var(--m-orange);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-modal);
+    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--hairline); }
+    .modal-title { margin: 0; font-family: var(--font-serif); font-size: 17px; font-weight: 700; letter-spacing: 0.06em; }
+    .modal-close { font-size: 22px; line-height: 1; color: var(--ink-muted); padding: 4px 6px; }
+
+    .poster-preview-wrap { text-align: center; background: var(--bg-subtle); border: 1px solid var(--hairline); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 12px; }
+    .poster-preview-wrap img { max-width: 100%; max-height: 55vh; height: auto; border-radius: 2px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); display: block; margin: 0 auto; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--bottom-nav-h) + 18px);
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink-black);
+      color: #F7F3EA;
+      border-bottom: 3px solid var(--m-orange);
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 90;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mb-8 { margin-bottom: 8px; }
+    .mb-12 { margin-bottom: 12px; }
+    .text-muted { color: var(--ink-muted); font-size: 12px; }
+    .divider { height: 1px; background: var(--hairline); margin: 14px 0; }
+    .inline-confirm { display: inline-flex; align-items: center; gap: 6px; }
+
+    @media (min-width: 720px) {
+      .side-rail { display: flex; }
+      .mobile-header, .bottom-nav, .mobile-colophon, .mobile-bauhaus-strip { display: none; }
+      .main-stage { padding-bottom: 28px; }
+      .view-container { padding: 24px 26px 36px; }
+      .kpi-cell { padding: 15px 20px; }
+      .kpi-label .en, .card-kicker { display: inline; }
+      .kpi-value { font-size: 27px; }
+      .spread-grid { grid-template-columns: 1.04fr 0.96fr; gap: 20px; }
+      .tag-grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .input-ctrl, .select-ctrl, .textarea-ctrl { font-size: 13.5px; }
+      .toast { bottom: 28px; }
+    }
+
+    @media (min-width: 1024px) {
+      :root { --rail-width: 264px; }
+      .view-container { padding: 28px 34px 44px; }
+      .spread-grid { gap: 24px; }
+      .card { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wx-banner" id="wxBanner">
+    <span>如长期使用《日课志》，建议点右上角「在浏览器打开」并添加到主屏幕，避免微信清理本地缓存。</span>
+    <button type="button" id="wxBannerClose">知道了</button>
+  </div>
+
+  <div class="app-shell">
+    <!-- 宽屏左侧：全炭黑侧栏 × 包豪斯三原形 28 天矩阵 -->
+    <aside class="side-rail">
+      <div>
+        <div class="rail-brand">
+          <div class="brand-mark-box" id="railLogoBox"></div>
+          <div class="brand-title-wrap">
+            <h1 id="railAppTitle">日课志</h1>
+            <div class="issue-sub" id="railDateLine">ISSUE</div>
+          </div>
+        </div>
+
+        <nav class="rail-nav" aria-label="主导航">
+          <button class="rail-nav-btn active" data-tab="today">
+            <span>今日日课</span>
+            <span class="rail-nav-meta" id="navMetaToday">0m</span>
+          </button>
+          <button class="rail-nav-btn" data-tab="calendar">
+            <span>双模月历</span>
+            <span class="rail-nav-meta" id="navMetaCal">0%</span>
+          </button>
+          <button class="rail-nav-btn" data-tab="notes">
+            <span>灵感素材</span>
+            <span class="rail-nav-meta" id="navMetaNotes">0</span>
+          </button>
+          <button class="rail-nav-btn" data-tab="ledger">
+            <span>书架账本</span>
+            <span class="rail-nav-meta" id="navMetaBooks">0</span>
+          </button>
+        </nav>
+
+        <!-- 方案 A：包豪斯三原形 28 天矩阵（▲红超额 ■橙达标 ●蓝未满 ○白休假） -->
+        <div class="bauhaus-panel" aria-label="近28天日课">
+          <div class="bauhaus-head">
+            <span class="bauhaus-title">近 28 天日课</span>
+            <span class="bauhaus-count" id="railBauhausCount">达标 0/28</span>
+          </div>
+          <div class="bauhaus-grid" id="railBauhausGrid"></div>
+          <div class="bauhaus-legend">
+            <span class="b-leg-item"><svg viewBox="0 0 12 12"><polygon points="6,1 11,11 1,11" fill="#C94332"/></svg>超额</span>
+            <span class="b-leg-item"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="#EB8317"/></svg>达标</span>
+            <span class="b-leg-item"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.2" fill="#4E82A8"/></svg>未满</span>
+            <span class="b-leg-item"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill="none" stroke="#D8D1C5" stroke-width="1.6"/></svg>休假</span>
+          </div>
+        </div>
+
+        <!-- 侧栏案头在读快捷列表 -->
+        <div class="rail-shelf hidden" id="railShelfWrap">
+          <div class="rail-shelf-head">
+            <span>案头在读</span>
+            <span id="railShelfCount">0 本</span>
+          </div>
+          <div id="railShelfList"></div>
+        </div>
+
+        <button class="rail-cta" id="railPosterBtn">生成杂志风日签</button>
+      </div>
+
+      <div class="rail-footer">
+        <button class="rail-theme-btn" id="railThemeBtn">
+          <span id="railThemeLabel">松烟夜读</span>
+          <span style="font-family:Georgia,serif;font-size:10px;color:var(--m-orange);letter-spacing:0.08em;">THEME</span>
+        </button>
+        <div class="colophon" id="railColophon"></div>
+      </div>
+    </aside>
+
+    <!-- 右侧主视口 -->
+    <div class="main-stage">
+      <header class="mobile-header">
+        <div class="mobile-brand">
+          <div class="brand-mark-box sm" id="mobileLogoBox"></div>
+          <div class="mobile-brand-text">
+            <span class="title" id="mobileAppTitle">日课志</span>
+            <span class="date-line" id="mobileDateLine"></span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-pill-btn orange" id="mobilePosterBtn">日签</button>
+          <button class="icon-pill-btn" id="mobileThemeBtn">夜读</button>
+        </div>
+      </header>
+
+      <main class="view-container">
+        <!-- ==================== 视图一：今日 ==================== -->
+        <section id="view-today">
+          <div class="kpi-strip" aria-label="核心阅读指标">
+            <div class="kpi-cell">
+              <div class="kpi-label">
+                <span>本月累计</span>
+                <span class="en">MONTH</span>
+              </div>
+              <div class="kpi-value" id="kpiMonthHours">0.0<small>小时</small></div>
+              <div class="kpi-sub" id="kpiMonthSub">0 分钟</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label">
+                <span>年度累计</span>
+                <span class="en" id="kpiYearTag">YEAR</span>
+              </div>
+              <div class="kpi-value" id="kpiYearHours">0.0<small>小时</small></div>
+              <div class="kpi-sub" id="kpiYearSub">累计 0 天</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label">
+                <span>本月达成率</span>
+                <span class="en">RATE</span>
+              </div>
+              <div class="kpi-value" id="kpiMonthRate">0<small>%</small></div>
+              <div class="kpi-sub" id="kpiRateSub">已达标 0/0 天</div>
+            </div>
+          </div>
+
+          <!-- 手机端同步展示的紧凑 28 天包豪斯三原形阵 -->
+          <div class="mobile-bauhaus-strip" aria-label="近28天日课">
+            <div class="bauhaus-head">
+              <span class="bauhaus-title">近 28 天日课</span>
+              <span class="bauhaus-count" id="mobileBauhausCount">达标 0/28</span>
+            </div>
+            <div class="bauhaus-grid" id="mobileBauhausGrid"></div>
+            <div class="bauhaus-legend">
+              <span class="b-leg-item"><svg viewBox="0 0 12 12"><polygon points="6,1 11,11 1,11" fill="#C94332"/></svg>超额</span>
+              <span class="b-leg-item"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="#EB8317"/></svg>达标</span>
+              <span class="b-leg-item"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.2" fill="#4E82A8"/></svg>未满</span>
+              <span class="b-leg-item"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill="none" stroke="#D8D1C5" stroke-width="1.6"/></svg>休假</span>
+            </div>
+          </div>
+
+          <div class="spread-grid">
+            <!-- 左栏：每日阅读 + 附加日课 -->
+            <div class="spread-col">
+              <article class="card accent-black">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="monocle-num">1</span>
+                    <h2 class="card-title">每日阅读</h2>
+                    <span class="card-kicker">DAILY READING</span>
+                  </div>
+                  <button class="card-action-link" id="toggleRestTodayBtn">休假免签</button>
+                </div>
+
+                <div class="reading-hero">
+                  <div>
+                    <div class="reading-big-num" id="todayMinsDisplay">0<span>分钟</span></div>
+                    <div class="text-muted mt-8" id="todayGoalHint">每日目标 60 分钟 · 距达标还差 60 分钟</div>
+                  </div>
+                  <div class="status-seal" id="todaySeal">修习中</div>
+                </div>
+
+                <div class="progress-track">
+                  <div class="progress-fill" id="todayProgressFill"></div>
+                </div>
+
+                <div class="timer-box">
+                  <div>
+                    <div class="text-muted" style="margin-bottom:2px;">
+                      <span class="timer-status-dot" id="timerDot"></span>专注阅读计时
+                    </div>
+                    <div class="timer-readout" id="timerReadout">00:00:00</div>
+                  </div>
+                  <div class="btn-row">
+                    <button class="btn btn-blue btn-sm" id="timerStartBtn">开始</button>
+                    <button class="btn btn-orange btn-sm hidden" id="timerFinishBtn">入账今日</button>
+                    <button class="btn btn-ghost btn-sm hidden" id="timerResetBtn">归零</button>
+                  </div>
+                </div>
+
+                <div class="quick-mins">
+                  <button class="quick-min-btn" data-add-min="15">+15m</button>
+                  <button class="quick-min-btn" data-add-min="30">+30m</button>
+                  <button class="quick-min-btn" data-add-min="45">+45m</button>
+                  <button class="quick-min-btn" data-add-min="60">+60m</button>
+                </div>
+
+                <div class="quick-book-row">
+                  <select id="logBookSelect" class="select-ctrl" aria-label="关联当前阅读书目"></select>
+                  <span class="streak-pill" id="streakBadge">连签 0 天</span>
+                </div>
+
+                <details class="fold-details" id="backfillDetails">
+                  <summary class="fold-summary">
+                    <span>手动输入时长 / 补录往日</span>
+                    <span class="caret">▾</span>
+                  </summary>
+                  <div class="fold-body">
+                    <div class="form-grid">
+                      <div class="form-field">
+                        <label class="field-label" for="logMinutesInput">时长（分钟）</label>
+                        <input type="number" id="logMinutesInput" class="input-ctrl" min="1" max="1440" placeholder="例如 35" />
+                      </div>
+                      <div class="form-field">
+                        <label class="field-label" for="logDateInput">记入日期</label>
+                        <input type="date" id="logDateInput" class="input-ctrl" />
+                      </div>
+                    </div>
+                    <button class="btn btn-black btn-sm" id="submitLogBtn">记入该日时长</button>
+                  </div>
+                </details>
+
+                <div class="divider"></div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <span class="field-label">今日流水</span>
+                  <span class="text-muted" id="todayLogCount">0 笔</span>
+                </div>
+                <div class="entry-list" id="todayLogList"></div>
+              </article>
+
+              <!-- 附加日课 -->
+              <article class="card accent-orange" id="todayHabitsCard">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="monocle-num">2</span>
+                    <h2 class="card-title">附加日课</h2>
+                    <span class="card-kicker">HABITS</span>
+                  </div>
+                  <button class="card-action-link" id="openNewHabitFromToday">+ 新建日课</button>
+                </div>
+                <div class="entry-list" id="todayHabitsList"></div>
+              </article>
+            </div>
+
+            <!-- 右栏：随手记灵感 + 案头在读 + 近期收存 -->
+            <div class="spread-col">
+              <article class="card accent-blue">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="monocle-num">3</span>
+                    <h2 class="card-title">随手记灵感</h2>
+                    <span class="card-kicker">QUICK NOTE</span>
+                  </div>
+                  <button class="card-action-link" id="openTagModalFromToday">改标签</button>
+                </div>
+
+                <div class="tag-grid-4" id="composerTagGrid"></div>
+
+                <div class="form-field mb-8">
+                  <textarea id="noteContentInput" class="textarea-ctrl" placeholder="读到触动的一句话、闪过的念头，或一个值得延伸的切口…"></textarea>
+                </div>
+
+                <div class="form-field mb-12">
+                  <select id="noteBookSelect" class="select-ctrl" aria-label="关联灵感书目"></select>
+                </div>
+
+                <div class="btn-row" style="justify-content:space-between;">
+                  <button class="btn btn-blue" id="saveNoteBtn">收存灵感</button>
+                  <button class="card-action-link" data-jump-tab="notes">全部笔记 →</button>
+                </div>
+              </article>
+
+              <article class="card accent-black">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="monocle-num">4</span>
+                    <h2 class="card-title">案头在读</h2>
+                    <span class="card-kicker">BOOKSHELF</span>
+                  </div>
+                  <button class="card-action-link" data-jump-tab="ledger">管理书架</button>
+                </div>
+                <div class="entry-list" id="todayReadingShelf"></div>
+              </article>
+
+              <article class="card accent-blue" id="recentNotesCard">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="monocle-num">5</span>
+                    <h2 class="card-title">近期收存</h2>
+                    <span class="card-kicker">RECENT</span>
+                  </div>
+                  <button class="card-action-link" data-jump-tab="notes">全部</button>
+                </div>
+                <div class="entry-list" id="recentNotesList"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 视图二：双模月历 ==================== -->
+        <section id="view-calendar" class="hidden">
+          <div class="spread-grid">
+            <div class="spread-col">
+              <article class="card accent-blue">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="monocle-num">1</span>
+                    <h2 class="card-title">双模月历</h2>
+                    <span class="card-kicker">CALENDAR</span>
+                  </div>
+                  <div class="btn-row">
+                    <button class="btn btn-sm" id="calPrevBtn">上月</button>
+                    <button class="btn btn-orange btn-sm" id="calTodayBtn">本月</button>
+                    <button class="btn btn-sm" id="calNextBtn">下月</button>
+                  </div>
+                </div>
+
+                <div class="cal-controls">
+                  <div class="cal-month-title" id="calMonthTitle">2026年 12月</div>
+                  <select id="calModeSelect" class="select-ctrl" style="width:auto;min-width:165px;"></select>
+                </div>
+
+                <div class="cal-grid-head">
+                  <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+                </div>
+                <div class="cal-grid" id="calGrid"></div>
+
+                <div class="legend-bar">
+                  <span class="legend-item"><span class="legend-swatch" style="background:var(--m-cinnabar-soft);border:1px solid var(--m-cinnabar);"></span>超额</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:var(--m-orange-soft);border:1px solid var(--m-orange);"></span>达标</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:var(--bg-subtle);border:1px solid var(--ink-muted);"></span>休假免签</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:var(--m-blue);border-radius:50%;"></span>有灵感</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:var(--m-orange);border-radius:50%;"></span>完成附加日课</span>
+                </div>
+              </article>
+            </div>
+
+            <div class="spread-col">
+              <article class="card accent-black">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="monocle-num">2</span>
+                    <h2 class="card-title" id="selectedDayTitle">选中日期详情</h2>
+                    <span class="card-kicker">DAY INSPECTOR</span>
+                  </div>
+                  <button class="card-action-link" id="toggleRestSelectedBtn">标记休假</button>
+                </div>
+
+                <div id="selectedDaySummary" class="mb-12 text-muted"></div>
+                <div class="entry-list mb-12" id="selectedDayLogs"></div>
+
+                <div class="divider"></div>
+                <div class="field-label mb-8">为此日快速补录阅读时长</div>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <input type="number" id="calBackfillMins" class="input-ctrl" min="1" max="1440" placeholder="分钟数" />
+                  </div>
+                  <div class="form-field">
+                    <select id="calBackfillBook" class="select-ctrl"></select>
+                  </div>
+                </div>
+                <button class="btn btn-blue btn-sm" id="calBackfillBtn">补录到该日</button>
+              </article>
+
+              <article class="card accent-orange">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="monocle-num">3</span>
+                    <h2 class="card-title">当日灵感</h2>
+                    <span class="card-kicker">DAY NOTES</span>
+                  </div>
+                </div>
+                <div class="entry-list" id="selectedDayNotes"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 视图三：灵感素材库 ==================== -->
+        <section id="view-notes" class="hidden">
+          <article class="card accent-blue">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="monocle-num">1</span>
+                <h2 class="card-title">灵感与书摘库</h2>
+                <span class="card-kicker">LIBRARY</span>
+              </div>
+              <button class="card-action-link" id="openTagModalFromNotes">自定义标签</button>
+            </div>
+
+            <div class="form-grid mb-12">
+              <div class="form-field">
+                <input type="search" id="notesSearchInput" class="input-ctrl" placeholder="搜索灵感正文、书名…" />
+              </div>
+              <div class="form-field">
+                <select id="notesBookFilter" class="select-ctrl"></select>
+              </div>
+            </div>
+
+            <div class="btn-row mb-12" id="notesFilterTagBar"></div>
+
+            <div class="text-muted mb-8" id="notesCountHint">共 0 条记录</div>
+            <div class="entry-list" id="allNotesList"></div>
+          </article>
+        </section>
+
+        <!-- ==================== 视图四：书架与账本 ==================== -->
+        <section id="view-ledger" class="hidden">
+          <div class="spread-grid">
+            <div class="spread-col">
+              <article class="card accent-black">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="monocle-num">1</span>
+                    <h2 class="card-title">在读书架管理</h2>
+                    <span class="card-kicker">BOOKSHELF</span>
+                  </div>
+                  <span class="text-muted" id="shelfCountLabel">0 本</span>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="field-label" for="newBookTitle">书名</label>
+                    <input type="text" id="newBookTitle" class="input-ctrl" placeholder="输入书名（不必加书名号）" />
+                  </div>
+                  <div class="form-field">
+                    <label class="field-label" for="newBookAuthor">作者（可选）</label>
+                    <input type="text" id="newBookAuthor" class="input-ctrl" placeholder="例如 许倬云" />
+                  </div>
+                  <div class="form-field">
+                    <label class="field-label" for="newBookStatus">阅读状态</label>
+                    <select id="newBookStatus" class="select-ctrl">
+                      <option value="reading">在读</option>
+                      <option value="finished">已读</option>
+                      <option value="paused">搁置</option>
+                    </select>
+                  </div>
+                  <div class="form-field" style="justify-content:flex-end;">
+                    <button class="btn btn-black" id="addBookBtn" style="height:40px;">收入书架</button>
+                  </div>
+                </div>
+
+                <div class="text-muted mb-8">删除书目后，历史打卡流水与灵感中已记录的书名快照仍会完整保留。</div>
+                <div class="entry-list" id="manageBooksList"></div>
+              </article>
+
+              <article class="card accent-blue">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="monocle-num">2</span>
+                    <h2 class="card-title">灵感标签设置（4 格）</h2>
+                    <span class="card-kicker">CUSTOM TAGS</span>
+                  </div>
+                  <button class="card-action-link" id="openTagModalFromLedger">修改名称</button>
+                </div>
+                <div class="text-muted mb-8">固定 4 个槽位保持版面克制，历史笔记按槽位编号绑定，随时改名不丢失归类。</div>
+                <div class="tag-grid-4" id="ledgerTagPreview"></div>
+              </article>
+            </div>
+
+            <div class="spread-col">
+              <article class="card accent-orange">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="monocle-num">3</span>
+                    <h2 class="card-title">日课目标与附加日课</h2>
+                    <span class="card-kicker">PREFERENCES</span>
+                  </div>
+                  <button class="card-action-link" id="openNewHabitFromLedger">+ 新建日课</button>
+                </div>
+
+                <div class="form-grid mb-12">
+                  <div class="form-field">
+                    <label class="field-label" for="dailyGoalInput">每日阅读达标时长（分钟）</label>
+                    <input type="number" id="dailyGoalInput" class="input-ctrl" min="5" max="600" />
+                  </div>
+                  <div class="form-field" style="justify-content:flex-end;">
+                    <button class="btn btn-blue" id="saveGoalBtn" style="height:40px;">保存目标</button>
+                  </div>
+                </div>
+
+                <div class="divider"></div>
+                <div class="field-label mb-8">已建附加日课（支持打卡 / 计数 / 计时目标）</div>
+                <div class="entry-list" id="manageHabitsList"></div>
+              </article>
+
+              <article class="card accent-blue">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="monocle-num">4</span>
+                    <h2 class="card-title">本地隐私保险箱</h2>
+                    <span class="card-kicker">DATA VAULT</span>
+                  </div>
+                  <span class="text-muted" id="storageUsageText">0 KB / ~5 MB</span>
+                </div>
+
+                <div class="text-muted mb-12">
+                  无云端服务器，所有记录均存于当前设备浏览器本地（约 5 MB 空间，纯文字可连续记多年）。换机或清理缓存前请先导出 JSON 备份。
+                </div>
+
+                <div class="btn-row mb-12">
+                  <button class="btn btn-blue" id="exportJsonBtn">导出 JSON 备份</button>
+                  <button class="btn" id="importJsonTriggerBtn">导入 JSON 恢复</button>
+                  <input type="file" id="importJsonFile" accept="application/json,.json" class="hidden" />
+                  <button class="btn" id="exportMdBtn">导出 Markdown 手账</button>
+                </div>
+
+                <div class="divider"></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                  <span class="text-muted">清空本机所有记录（不可撤销）</span>
+                  <span id="clearAllWrap">
+                    <button class="btn btn-danger-outline btn-sm" id="clearAllBtn">清空本机数据</button>
+                  </span>
+                </div>
+              </article>
+
+              <article class="card accent-black">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="monocle-num">5</span>
+                    <h2 class="card-title">关于与隐私声明</h2>
+                    <span class="card-kicker">COLOPHON</span>
+                  </div>
+                  <span class="text-muted" id="aboutVersionTag">v1.8</span>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+                  <div class="brand-mark-box lg" id="aboutLogoBox"></div>
+                  <div>
+                    <div style="font-family:var(--font-serif);font-size:16px;font-weight:700;letter-spacing:0.08em;" id="aboutBrandName"></div>
+                    <div class="text-muted" id="aboutBrandSubtitle"></div>
+                  </div>
+                </div>
+
+                <p class="text-muted" style="margin:0 0 12px;line-height:1.7;">
+                  不设账号登录、不追踪用户行为、不插播商业广告。愿这方旧刊纸般的安静角落，陪你守住每天一小时的纸页与思索。
+                </p>
+
+                <div class="btn-row">
+                  <button class="btn btn-sm" id="copyWechatBtn">复制公众号名：堪炉</button>
+                  <button class="btn btn-orange btn-sm" id="openPosterFromAbout">生成今日杂志日签</button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <footer class="mobile-colophon" id="mobileColophon"></footer>
+      </main>
+    </div>
+
+    <!-- 手机端炭黑固定底栏 -->
+    <nav class="bottom-nav" aria-label="底部导航">
+      <button class="bottom-nav-btn active" data-tab="today">
+        <span class="nav-glyph">日</span>
+        <span>今日</span>
+      </button>
+      <button class="bottom-nav-btn" data-tab="calendar">
+        <span class="nav-glyph">历</span>
+        <span>月历</span>
+      </button>
+      <button class="bottom-nav-btn" data-tab="notes">
+        <span class="nav-glyph">记</span>
+        <span>笔记</span>
+      </button>
+      <button class="bottom-nav-btn" data-tab="ledger">
+        <span class="nav-glyph">录</span>
+        <span>账本</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== 模态框 1：4 格自定义标签编辑 ==================== -->
+  <div class="modal-backdrop" id="tagModal" role="dialog" aria-modal="true" aria-labelledby="tagModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 class="modal-title" id="tagModalTitle">自定义灵感标签（4 格）</h3>
+        <button class="modal-close" data-close-modal="tagModal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="text-muted mb-12">每格建议 2–6 个汉字。修改仅存本机，已有笔记自动跟随槽位更新名称。</div>
+
+      <div class="entry-list mb-12" id="tagEditInputs"></div>
+
+      <div class="btn-row" style="justify-content:space-between;">
+        <button class="btn btn-ghost btn-sm" id="resetDefaultTagsBtn">恢复默认名称</button>
+        <div class="btn-row">
+          <button class="btn btn-sm" data-close-modal="tagModal">取消</button>
+          <button class="btn btn-blue btn-sm" id="saveTagsBtn">保存标签</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 模态框 2：编辑书目 ==================== -->
+  <div class="modal-backdrop" id="bookEditModal" role="dialog" aria-modal="true" aria-labelledby="bookEditTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 class="modal-title" id="bookEditTitle">编辑书目信息</h3>
+        <button class="modal-close" data-close-modal="bookEditModal" aria-label="关闭">&times;</button>
+      </div>
+      <input type="hidden" id="editBookId" />
+      <div class="form-field mb-8">
+        <label class="field-label" for="editBookTitleInput">书名</label>
+        <input type="text" id="editBookTitleInput" class="input-ctrl" />
+      </div>
+      <div class="form-field mb-8">
+        <label class="field-label" for="editBookAuthorInput">作者（可选）</label>
+        <input type="text" id="editBookAuthorInput" class="input-ctrl" />
+      </div>
+      <div class="form-field mb-12">
+        <label class="field-label" for="editBookStatusSelect">状态</label>
+        <select id="editBookStatusSelect" class="select-ctrl">
+          <option value="reading">在读</option>
+          <option value="finished">已读</option>
+          <option value="paused">搁置</option>
+        </select>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn btn-sm" data-close-modal="bookEditModal">取消</button>
+        <button class="btn btn-black btn-sm" id="saveBookEditBtn">保存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 模态框 3：编辑灵感 ==================== -->
+  <div class="modal-backdrop" id="noteEditModal" role="dialog" aria-modal="true" aria-labelledby="noteEditTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 class="modal-title" id="noteEditTitle">编辑灵感记录</h3>
+        <button class="modal-close" data-close-modal="noteEditModal" aria-label="关闭">&times;</button>
+      </div>
+      <input type="hidden" id="editNoteId" />
+      <div class="form-field mb-8">
+        <label class="field-label" for="editNoteSlotSelect">分类标签</label>
+        <select id="editNoteSlotSelect" class="select-ctrl"></select>
+      </div>
+      <div class="form-field mb-8">
+        <label class="field-label" for="editNoteBookSelect">关联书目</label>
+        <select id="editNoteBookSelect" class="select-ctrl"></select>
+      </div>
+      <div class="form-field mb-12">
+        <label class="field-label" for="editNoteContentInput">正文内容</label>
+        <textarea id="editNoteContentInput" class="textarea-ctrl" style="min-height:110px;"></textarea>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn btn-sm" data-close-modal="noteEditModal">取消</button>
+        <button class="btn btn-blue btn-sm" id="saveNoteEditBtn">保存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 模态框 4：新建 / 编辑附加日课 ==================== -->
+  <div class="modal-backdrop" id="habitModal" role="dialog" aria-modal="true" aria-labelledby="habitModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 class="modal-title" id="habitModalTitle">新建附加日课</h3>
+        <button class="modal-close" data-close-modal="habitModal" aria-label="关闭">&times;</button>
+      </div>
+
+      <div class="field-label mb-8">常用模板（点击一键填入）</div>
+      <div class="preset-chips" id="habitPresetChips">
+        <button type="button" class="preset-chip" data-preset="calligraphy">练字 · 20分钟</button>
+        <button type="button" class="preset-chip" data-preset="walk">散步 · 30分钟</button>
+        <button type="button" class="preset-chip" data-preset="write">写作 · 1000字</button>
+        <button type="button" class="preset-chip" data-preset="water">喝水 · 8杯</button>
+        <button type="button" class="preset-chip" data-preset="sleep">早睡 · 打卡</button>
+      </div>
+
+      <input type="hidden" id="habitEditId" />
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="field-label" for="habitNameInput">日课名称</label>
+          <input type="text" id="habitNameInput" class="input-ctrl" maxlength="16" placeholder="例如：临帖练字" />
+        </div>
+        <div class="form-field">
+          <label class="field-label" for="habitTypeSelect">记录方式</label>
+          <select id="habitTypeSelect" class="select-ctrl">
+            <option value="check">单次打卡（完成勾选）</option>
+            <option value="timer">时长累计（按分钟）</option>
+            <option value="count">数值计数（杯/字/页/组）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid hidden" id="habitNumericFields">
+        <div class="form-field">
+          <label class="field-label" for="habitTargetInput">每日目标值</label>
+          <input type="number" id="habitTargetInput" class="input-ctrl" min="1" max="100000" value="20" />
+        </div>
+        <div class="form-field">
+          <label class="field-label" for="habitStepInput">每次点「+」增加</label>
+          <input type="number" id="habitStepInput" class="input-ctrl" min="1" max="10000" value="10" />
+        </div>
+        <div class="form-field full">
+          <label class="field-label" for="habitUnitInput">单位（例如：分钟、杯、页、字、组）</label>
+          <input type="text" id="habitUnitInput" class="input-ctrl" maxlength="6" value="分钟" />
+        </div>
+      </div>
+
+      <div class="form-field mb-8">
+        <label class="field-label" for="habitNoteInput">简短备注 / 提醒（可选）</label>
+        <input type="text" id="habitNoteInput" class="input-ctrl" maxlength="36" placeholder="例如：晚饭后不带手机走半小时" />
+      </div>
+
+      <div class="form-field mb-12">
+        <span class="field-label">纸刊色标</span>
+        <div class="color-picker-row" id="habitColorPicker">
+          <button type="button" class="color-opt-btn active" data-hcolor="orange"><span class="color-swatch" style="background:#EB8317;"></span>暖橙</button>
+          <button type="button" class="color-opt-btn" data-hcolor="blue"><span class="color-swatch" style="background:#1D3549;"></span>普鲁士蓝</button>
+          <button type="button" class="color-opt-btn" data-hcolor="black"><span class="color-swatch" style="background:#191817;"></span>炭黑</button>
+          <button type="button" class="color-opt-btn" data-hcolor="cinnabar"><span class="color-swatch" style="background:#C94332;"></span>朱砂</button>
+        </div>
+      </div>
+
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn btn-sm" data-close-modal="habitModal">取消</button>
+        <button class="btn btn-orange btn-sm" id="saveHabitModalBtn">保存日课</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 模态框 5：杂志风日签预览 ==================== -->
+  <div class="modal-backdrop" id="posterModal" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
+    <div class="modal-panel" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="posterModalTitle">杂志风日签</h3>
+        <button class="modal-close" data-close-modal="posterModal" aria-label="关闭">&times;</button>
+      </div>
+
+      <div class="form-grid mb-8">
+        <div class="form-field">
+          <label class="field-label" for="posterDateSelect">日签日期</label>
+          <input type="date" id="posterDateSelect" class="input-ctrl" />
+        </div>
+        <div class="form-field">
+          <label class="field-label" for="posterNoteSelect">摘录一句灵感</label>
+          <select id="posterNoteSelect" class="select-ctrl"></select>
+        </div>
+      </div>
+
+      <div class="poster-preview-wrap">
+        <img id="posterPreviewImg" alt="杂志风日签预览" />
+      </div>
+      <div class="text-muted mb-12" style="text-align:center;">手机端可长按上方图片保存到相册，或点击下方下载原图。</div>
+
+      <div class="btn-row" style="justify-content:space-between;">
+        <button class="btn btn-sm" id="posterThemeToggleBtn">切换日/夜纸底</button>
+        <div class="btn-row">
+          <button class="btn btn-sm" data-close-modal="posterModal">关闭</button>
+          <button class="btn btn-orange btn-sm" id="downloadPosterBtn">下载日签 PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="posterCanvas" width="1080" height="1440" class="hidden"></canvas>
+  <div class="toast" id="toastEl"></div>
+
+  <script>
+    const BRAND_CONFIG = {
+      appName: '日课志',
+      appEn: 'DAILY READING LEDGER',
+      studioName: '堪炉 · 数字书房',
+      studioSub: '纯本地阅读手账',
+      wechatName: '堪炉',
+      version: 'v1.8',
+      iconSrc: './icon.png',
+      defaultTags: [
+        { id: 'slot_1', name: '书摘金句' },
+        { id: 'slot_2', name: '灵感点子' },
+        { id: 'slot_3', name: '随感笔记' },
+        { id: 'slot_4', name: '写作素材' }
+      ]
+    };
+
+    const HABIT_PRESETS = {
+      calligraphy: { name: '临帖练字', type: 'timer', target: 20, step: 10, unit: '分钟', color: 'black', note: '静心写一页字' },
+      walk:        { name: '户外散步', type: 'timer', target: 30, step: 15, unit: '分钟', color: 'orange', note: '晚饭后不刷手机走走' },
+      write:       { name: '每日写作', type: 'count', target: 1000, step: 250, unit: '字', color: 'blue', note: '先写出来，再改顺' },
+      water:       { name: '每日饮水', type: 'count', target: 8, step: 1, unit: '杯', color: 'blue', note: '案头常备温水' },
+      sleep:       { name: '十一点前睡', type: 'check', target: 1, step: 1, unit: '次', color: 'cinnabar', note: '放下手机，早点歇' }
+    };
+
+    const STORAGE_KEY = 'rikezhi_data_v1';
+    const THEME_KEY = 'rikezhi_theme_v1';
+    const TIMER_KEY = 'rikezhi_timer_v1';
+
+    const FALLBACK_LOGO_SVG = `
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true">
+        <rect width="100" height="100" fill="#1D3549"/>
+        <path d="M22 39 H38 V43 H34 V78 H28 V43 H22 Z" fill="none" stroke="#F7F3EA" stroke-width="2.6" stroke-linejoin="miter"/>
+        <path d="M31 39 C35 20 66 19 73 39 C78 52 72 64 62 68" fill="none" stroke="#F7F3EA" stroke-width="2.6" stroke-linecap="square"/>
+        <path d="M39 78 V46 C39 33 61 33 61 46 V68" fill="none" stroke="#F7F3EA" stroke-width="2.6"/>
+        <rect x="44" y="47" width="12" height="5" fill="#EB8317"/>
+        <rect x="44" y="54" width="12" height="10" fill="#EB8317"/>
+        <path d="M39 68 H75 V72 H39" fill="none" stroke="#F7F3EA" stroke-width="2.4"/>
+        <line x1="28" y1="78" x2="75" y2="78" stroke="#F7F3EA" stroke-width="2.6"/>
+        <line x1="58" y1="72" x2="58" y2="78" stroke="#F7F3EA" stroke-width="2.4"/>
+        <line x1="70" y1="72" x2="70" y2="78" stroke="#F7F3EA" stroke-width="2.4"/>
+      </svg>
+    `;
+
+    function renderBrandLogoInto(el) {
+      if (!el) return;
+      el.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = BRAND_CONFIG.iconSrc;
+      img.alt = BRAND_CONFIG.studioName;
+      img.onerror = function() { el.innerHTML = FALLBACK_LOGO_SVG; };
+      el.appendChild(img);
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function formatDateStr(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+    function getTodayStr() { return formatDateStr(new Date()); }
+    function parseDateStr(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function uid(prefix) { return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`; }
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toastEl');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    /* === 状态与无损迁移 === */
+    function createEmptyState() {
+      return {
+        version: 18,
+        dailyGoalMins: 60,
+        books: [],
+        logs: [],
+        restDays: [],
+        notes: [],
+        tags: BRAND_CONFIG.defaultTags.map(t => ({ ...t })),
+        habits: [],
+        habitChecks: {},
+        habitValues: {}
+      };
+    }
+
+    function mapLegacyTagToSlot(rawTag, tagsArr) {
+      if (!rawTag) return 'slot_2';
+      if (/^slot_[1-4]$/.test(rawTag)) return rawTag;
+      const byExact = tagsArr.find(t => t.name === rawTag);
+      if (byExact) return byExact.id;
+      const s = String(rawTag);
+      if (/金句|书摘|摘录|quote/i.test(s)) return 'slot_1';
+      if (/灵感|点子|idea/i.test(s)) return 'slot_2';
+      if (/随感|笔记|感悟|思考|note/i.test(s)) return 'slot_3';
+      if (/公众号|选题|写作|素材|文章|topic/i.test(s)) return 'slot_4';
+      return 'slot_2';
+    }
+
+    function normalizeHabit(h) {
+      const type = (h.type === 'count' || h.type === 'timer') ? h.type : 'check';
+      const target = type === 'check' ? 1 : Math.max(1, Math.round(Number(h.target || (type === 'timer' ? 20 : 1))));
+      const step = type === 'check' ? 1 : Math.max(1, Math.round(Number(h.step || (type === 'timer' ? 10 : 1))));
+      const unit = type === 'check' ? '次' : (String(h.unit || (type === 'timer' ? '分钟' : '次')).trim() || '次');
+      const rawColor = h.color === 'yellow' ? 'orange' : h.color;
+      const color = ['orange', 'blue', 'black', 'cinnabar'].includes(rawColor) ? rawColor : 'orange';
+      return {
+        id: h.id || uid('hb'),
+        name: String(h.name || h.title || '').trim(),
+        type,
+        target,
+        step,
+        unit,
+        color,
+        note: String(h.note || '').trim()
+      };
+    }
+
+    function normalizeState(raw) {
+      const base = createEmptyState();
+      if (!raw || typeof raw !== 'object') return base;
+
+      base.dailyGoalMins = Number(raw.dailyGoalMins || raw.dailyGoal || raw.goalMinutes || 60);
+      if (!Number.isFinite(base.dailyGoalMins) || base.dailyGoalMins < 5) base.dailyGoalMins = 60;
+
+      if (Array.isArray(raw.tags) && raw.tags.length === 4) {
+        base.tags = raw.tags.map((t, idx) => ({
+          id: `slot_${idx + 1}`,
+          name: (typeof t === 'string' ? t : (t && t.name)) || BRAND_CONFIG.defaultTags[idx].name
+        }));
+      } else if (raw.customTags && Array.isArray(raw.customTags) && raw.customTags.length === 4) {
+        base.tags = raw.customTags.map((t, idx) => ({
+          id: `slot_${idx + 1}`,
+          name: String(t || BRAND_CONFIG.defaultTags[idx].name).slice(0, 8)
+        }));
+      }
+
+      if (Array.isArray(raw.books)) {
+        base.books = raw.books.map(b => {
+          if (typeof b === 'string') return { id: uid('bk'), title: b, author: '', status: 'reading', createdAt: Date.now() };
+          const st = b.status === 'finished' || b.status === 'done' ? 'finished'
+            : (b.status === 'paused' || b.status === 'hold' ? 'paused' : 'reading');
+          return {
+            id: b.id || uid('bk'),
+            title: String(b.title || b.name || '未命名书目').trim(),
+            author: String(b.author || '').trim(),
+            status: st,
+            createdAt: b.createdAt || Date.now()
+          };
+        }).filter(b => b.title);
+      }
+
+      if (Array.isArray(raw.logs)) {
+        base.logs = raw.logs.map(l => {
+          const bk = base.books.find(b => b.id === l.bookId);
+          return {
+            id: l.id || uid('lg'),
+            date: l.date || getTodayStr(),
+            minutes: Math.max(1, Math.round(Number(l.minutes || l.duration || 0))),
+            bookId: l.bookId || '',
+            bookTitleSnapshot: l.bookTitleSnapshot || l.bookTitle || (bk ? bk.title : ''),
+            createdAt: l.createdAt || Date.now()
+          };
+        }).filter(l => l.minutes > 0 && /^\d{4}-\d{2}-\d{2}$/.test(l.date));
+      }
+
+      if (Array.isArray(raw.restDays)) {
+        base.restDays = Array.from(new Set(raw.restDays.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d))));
+      } else if (raw.restDays && typeof raw.restDays === 'object') {
+        base.restDays = Object.keys(raw.restDays).filter(k => raw.restDays[k] && /^\d{4}-\d{2}-\d{2}$/.test(k));
+      }
+
+      const rawNotes = Array.isArray(raw.notes) ? raw.notes : (Array.isArray(raw.ideas) ? raw.ideas : []);
+      base.notes = rawNotes.map(n => {
+        const bk = base.books.find(b => b.id === n.bookId);
+        const slotId = mapLegacyTagToSlot(n.slotId || n.tag || n.category, base.tags);
+        return {
+          id: n.id || uid('nt'),
+          date: n.date || getTodayStr(),
+          slotId,
+          content: String(n.content || n.text || '').trim(),
+          bookId: n.bookId || '',
+          bookTitleSnapshot: n.bookTitleSnapshot || n.bookTitle || (bk ? bk.title : ''),
+          createdAt: n.createdAt || Date.now()
+        };
+      }).filter(n => n.content);
+
+      if (Array.isArray(raw.habits)) {
+        base.habits = raw.habits.map(normalizeHabit).filter(h => h.name);
+      }
+
+      if (raw.habitChecks && typeof raw.habitChecks === 'object') {
+        Object.keys(raw.habitChecks).forEach(dateKey => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey) && Array.isArray(raw.habitChecks[dateKey])) {
+            base.habitChecks[dateKey] = Array.from(new Set(raw.habitChecks[dateKey]));
+          }
+        });
+      }
+
+      if (raw.habitValues && typeof raw.habitValues === 'object') {
+        Object.keys(raw.habitValues).forEach(dateKey => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey) && raw.habitValues[dateKey] && typeof raw.habitValues[dateKey] === 'object') {
+            base.habitValues[dateKey] = {};
+            Object.keys(raw.habitValues[dateKey]).forEach(hid => {
+              const v = Number(raw.habitValues[dateKey][hid]);
+              if (Number.isFinite(v) && v >= 0) base.habitValues[dateKey][hid] = v;
+            });
+          }
+        });
+      }
+
+      return base;
+    }
+
+    function loadState() {
+      const candidateKeys = [STORAGE_KEY, 'rikezhi_v1', 'rikezhi_data', 'kanlu_rikezhi_v1', 'rikezhi_state', 'reading_ledger_v1'];
+      for (const k of candidateKeys) {
+        try {
+          const str = localStorage.getItem(k);
+          if (str) {
+            const normalized = normalizeState(JSON.parse(str));
+            if (k !== STORAGE_KEY) localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+            return normalized;
+          }
+        } catch (e) {}
+      }
+      return createEmptyState();
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { showToast('本地存储写入失败，请导出备份后检查空间'); }
+    }
+
+    /* === 运行态与跨午夜日期守卫 === */
+    let lastKnownToday = getTodayStr();
+    let activeTab = 'today';
+    let composerSlotId = 'slot_1';
+    let notesFilterSlot = 'all';
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let calSelectedDate = lastKnownToday;
+    let calMode = 'global';
+    let pendingDeleteKey = null;
+    let posterForceTheme = null;
+    let selectedHabitColor = 'orange';
+
+    function checkDateRollover() {
+      const nowToday = getTodayStr();
+      if (nowToday === lastKnownToday) return;
+      const prevToday = lastKnownToday;
+      lastKnownToday = nowToday;
+
+      const logDateInput = document.getElementById('logDateInput');
+      if (logDateInput && (!logDateInput.value || logDateInput.value === prevToday)) {
+        logDateInput.value = nowToday;
+      }
+      if (calSelectedDate === prevToday) {
+        calSelectedDate = nowToday;
+        const dt = parseDateStr(nowToday);
+        calYear = dt.getFullYear();
+        calMonth = dt.getMonth();
+      }
+      renderAll();
+    }
+
+    /* === 附加日课读写与统计 === */
+    function getHabitValue(dateStr, habit) {
+      const map = state.habitValues[dateStr];
+      if (map && typeof map[habit.id] === 'number') return map[habit.id];
+      const checks = state.habitChecks[dateStr] || [];
+      return checks.includes(habit.id) ? habit.target : 0;
+    }
+
+    function isHabitDone(dateStr, habit) { return getHabitValue(dateStr, habit) >= habit.target; }
+
+    function setHabitValue(dateStr, habit, nextVal) {
+      const val = Math.max(0, Math.round(Number(nextVal) || 0));
+      if (!state.habitValues[dateStr]) state.habitValues[dateStr] = {};
+      state.habitValues[dateStr][habit.id] = val;
+
+      if (!state.habitChecks[dateStr]) state.habitChecks[dateStr] = [];
+      const arr = state.habitChecks[dateStr];
+      const idx = arr.indexOf(habit.id);
+      if (val >= habit.target) { if (idx < 0) arr.push(habit.id); }
+      else { if (idx >= 0) arr.splice(idx, 1); }
+      saveState();
+      renderAll();
+    }
+
+    function getHabitStats(habit) {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth() + 1;
+      const todayDay = now.getDate();
+      let monthDone = 0;
+      for (let d = 1; d <= todayDay; d++) {
+        const ds = `${y}-${pad2(m)}-${pad2(d)}`;
+        if (isHabitDone(ds, habit)) monthDone++;
+      }
+      let streak = 0;
+      const cursor = new Date(y, m - 1, todayDay);
+      if (!isHabitDone(formatDateStr(cursor), habit)) cursor.setDate(cursor.getDate() - 1);
+      for (let i = 0; i < 3650; i++) {
+        const ds = formatDateStr(cursor);
+        if (isHabitDone(ds, habit)) { streak++; cursor.setDate(cursor.getDate() - 1); }
+        else break;
+      }
+      return { monthDone, streak };
+    }
+
+    /* === 阅读核心统计 === */
+    function getLogsByDate(dateStr) { return state.logs.filter(l => l.date === dateStr); }
+    function getMinutesByDate(dateStr) { return getLogsByDate(dateStr).reduce((acc, l) => acc + l.minutes, 0); }
+    function isRestDay(dateStr) { return state.restDays.includes(dateStr); }
+    function getBookTitleByIdOrSnap(bookId, snapshot) {
+      if (bookId) {
+        const bk = state.books.find(b => b.id === bookId);
+        if (bk) return bk.title;
+      }
+      return snapshot || '';
+    }
+    function getTagName(slotId) {
+      const t = state.tags.find(x => x.id === slotId);
+      return t ? t.name : BRAND_CONFIG.defaultTags[0].name;
+    }
+
+    function computeKpis(refDateStr) {
+      const targetStr = (refDateStr && /^\d{4}-\d{2}-\d{2}$/.test(refDateStr)) ? refDateStr : getTodayStr();
+      const ref = parseDateStr(targetStr);
+      const y = ref.getFullYear();
+      const m = ref.getMonth() + 1;
+      const refDay = ref.getDate();
+      const monthPrefix = `${y}-${pad2(m)}-`;
+      const yearPrefix = `${y}-`;
+
+      let monthMins = 0;
+      let yearMins = 0;
+      const yearActiveDays = new Set();
+
+      state.logs.forEach(l => {
+        if (l.date.startsWith(monthPrefix) && l.date <= targetStr) monthMins += l.minutes;
+        if (l.date.startsWith(yearPrefix) && l.date <= targetStr) {
+          yearMins += l.minutes;
+          yearActiveDays.add(l.date);
+        }
+      });
+
+      let metDays = 0;
+      let validDays = 0;
+      for (let d = 1; d <= refDay; d++) {
+        const ds = `${y}-${pad2(m)}-${pad2(d)}`;
+        if (isRestDay(ds)) continue;
+        validDays++;
+        if (getMinutesByDate(ds) >= state.dailyGoalMins) metDays++;
+      }
+      const rate = validDays > 0 ? Math.round((metDays / validDays) * 100) : 100;
+
+      let streak = 0;
+      const cursor = new Date(y, m - 1, refDay);
+      if (getMinutesByDate(targetStr) < state.dailyGoalMins && !isRestDay(targetStr)) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      for (let i = 0; i < 3650; i++) {
+        const ds = formatDateStr(cursor);
+        if (isRestDay(ds)) { cursor.setDate(cursor.getDate() - 1); continue; }
+        if (getMinutesByDate(ds) >= state.dailyGoalMins) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else break;
+      }
+
+      return { year: y, month: m, monthMins, yearMins, yearActiveDays: yearActiveDays.size, metDays, validDays, rate, streak };
+    }
+
+    /* === 包豪斯三原形 28 天矩阵渲染（无绿色：▲朱砂红超额 ■Monocle暖橙达标 ●普鲁士蓝未满 ○暖白休假） === */
+    function getBauhausSvgForDay(ds) {
+      const rest = isRestDay(ds);
+      const mins = getMinutesByDate(ds);
+      const goal = state.dailyGoalMins;
+      const overThreshold = Math.round(goal * 1.5);
+
+      if (rest) {
+        return {
+          status: 'rest',
+          label: '休假免签',
+          svg: '<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill="none" stroke="#D8D1C5" stroke-width="1.6"/></svg>'
+        };
+      }
+      if (mins >= overThreshold) {
+        return {
+          status: 'over',
+          label: `超额 ${mins}m`,
+          svg: '<svg viewBox="0 0 12 12"><polygon points="6,1 11.2,10.8 0.8,10.8" fill="#C94332"/></svg>'
+        };
+      }
+      if (mins >= goal) {
+        return {
+          status: 'met',
+          label: `达标 ${mins}m`,
+          svg: '<svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="#EB8317"/></svg>'
+        };
+      }
+      if (mins > 0) {
+        return {
+          status: 'partial',
+          label: `未满 ${mins}m`,
+          svg: '<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.1" fill="#4E82A8"/></svg>'
+        };
+      }
+      return {
+        status: 'empty',
+        label: '未读',
+        svg: '<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="1.4" fill="rgba(244,239,230,0.22)"/></svg>'
+      };
+    }
+
+    function renderBauhaus28() {
+      const todayStr = getTodayStr();
+      const todayDt = parseDateStr(todayStr);
+      let metCount = 0;
+      let html = '';
+
+      for (let offset = 27; offset >= 0; offset--) {
+        const d = new Date(todayDt);
+        d.setDate(todayDt.getDate() - offset);
+        const ds = formatDateStr(d);
+        const info = getBauhausSvgForDay(ds);
+        if (info.status === 'met' || info.status === 'over') metCount++;
+        const isToday = ds === todayStr;
+        html += `<button class="b-cell ${isToday ? 'is-today' : ''}" data-jump-cal-day="${ds}" title="${ds} · ${info.label}" aria-label="${ds} ${info.label}">${info.svg}</button>`;
+      }
+
+      document.getElementById('railBauhausGrid').innerHTML = html;
+      document.getElementById('mobileBauhausGrid').innerHTML = html;
+      document.getElementById('railBauhausCount').textContent = `达标 ${metCount}/28`;
+      document.getElementById('mobileBauhausCount').textContent = `达标 ${metCount}/28`;
+    }
+
+    /* === 持久化计时器 === */
+    let timerState = { running: false, startedAt: 0, elapsedMs: 0 };
+    let timerInterval = null;
+
+    function loadTimer() {
+      try {
+        const raw = localStorage.getItem(TIMER_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          timerState = { running: !!parsed.running, startedAt: Number(parsed.startedAt || 0), elapsedMs: Number(parsed.elapsedMs || 0) };
+        }
+      } catch (e) {}
+    }
+    function saveTimer() { try { localStorage.setItem(TIMER_KEY, JSON.stringify(timerState)); } catch (e) {} }
+    function getTimerTotalMs() {
+      if (timerState.running && timerState.startedAt) return timerState.elapsedMs + Math.max(0, Date.now() - timerState.startedAt);
+      return timerState.elapsedMs;
+    }
+    function renderTimer() {
+      const totalSec = Math.floor(getTimerTotalMs() / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      document.getElementById('timerReadout').textContent = `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+
+      const dot = document.getElementById('timerDot');
+      const startBtn = document.getElementById('timerStartBtn');
+      const finishBtn = document.getElementById('timerFinishBtn');
+      const resetBtn = document.getElementById('timerResetBtn');
+
+      if (timerState.running) {
+        dot.classList.add('running');
+        startBtn.textContent = '暂停';
+        finishBtn.classList.remove('hidden');
+        resetBtn.classList.remove('hidden');
+      } else {
+        dot.classList.remove('running');
+        startBtn.textContent = totalSec > 0 ? '继续' : '开始';
+        finishBtn.classList.toggle('hidden', totalSec === 0);
+        resetBtn.classList.toggle('hidden', totalSec === 0);
+      }
+    }
+    function startTimerTick() {
+      clearInterval(timerInterval);
+      if (timerState.running) timerInterval = setInterval(renderTimer, 500);
+    }
+    function toggleTimer() {
+      if (timerState.running) {
+        timerState.elapsedMs = getTimerTotalMs();
+        timerState.running = false;
+        timerState.startedAt = 0;
+      } else {
+        timerState.running = true;
+        timerState.startedAt = Date.now();
+      }
+      saveTimer(); renderTimer(); startTimerTick();
+    }
+    function resetTimer() {
+      timerState = { running: false, startedAt: 0, elapsedMs: 0 };
+      saveTimer(); renderTimer(); startTimerTick();
+    }
+    function finishTimerAndLog() {
+      checkDateRollover();
+      const mins = Math.max(1, Math.round(getTimerTotalMs() / 60000));
+      const bookId = document.getElementById('logBookSelect').value;
+      addReadingLog(getTodayStr(), mins, bookId);
+      resetTimer();
+      showToast(`已将本次专注 ${mins} 分钟记入今日`);
+    }
+
+    /* === 数据操作 === */
+    function addReadingLog(dateStr, minutes, bookId) {
+      const mins = Math.round(Number(minutes));
+      if (!Number.isFinite(mins) || mins <= 0) { showToast('请输入有效的阅读分钟数'); return false; }
+      const bk = state.books.find(b => b.id === bookId);
+      state.logs.unshift({
+        id: uid('lg'),
+        date: dateStr || getTodayStr(),
+        minutes: mins,
+        bookId: bk ? bk.id : '',
+        bookTitleSnapshot: bk ? bk.title : '',
+        createdAt: Date.now()
+      });
+      saveState(); renderAll(); return true;
+    }
+
+    function deleteReadingLog(logId) {
+      state.logs = state.logs.filter(l => l.id !== logId);
+      saveState(); renderAll(); showToast('已删除该笔记录');
+    }
+
+    function toggleRestDay(dateStr) {
+      const idx = state.restDays.indexOf(dateStr);
+      if (idx >= 0) { state.restDays.splice(idx, 1); showToast(`已取消 ${dateStr} 的休假免签`); }
+      else { state.restDays.push(dateStr); showToast(`已为 ${dateStr} 盖上「休」字免签章`); }
+      saveState(); renderAll();
+    }
+
+    function addNote() {
+      checkDateRollover();
+      const input = document.getElementById('noteContentInput');
+      const content = input.value.trim();
+      if (!content) { showToast('请先写下一点灵感或摘录'); return; }
+      const bookId = document.getElementById('noteBookSelect').value;
+      const bk = state.books.find(b => b.id === bookId);
+      state.notes.unshift({
+        id: uid('nt'),
+        date: getTodayStr(),
+        slotId: composerSlotId,
+        content,
+        bookId: bk ? bk.id : '',
+        bookTitleSnapshot: bk ? bk.title : '',
+        createdAt: Date.now()
+      });
+      input.value = '';
+      saveState(); renderAll();
+      showToast(`已收存至「${getTagName(composerSlotId)}」`);
+    }
+
+    function deleteNote(noteId) {
+      state.notes = state.notes.filter(n => n.id !== noteId);
+      pendingDeleteKey = null;
+      saveState(); renderAll(); showToast('已删除该条灵感');
+    }
+
+    function addBook() {
+      const titleEl = document.getElementById('newBookTitle');
+      const authorEl = document.getElementById('newBookAuthor');
+      const statusEl = document.getElementById('newBookStatus');
+      const title = titleEl.value.trim().replace(/^[《<]|[》>]$/g, '');
+      if (!title) { showToast('请填写书名'); return; }
+      state.books.unshift({
+        id: uid('bk'),
+        title,
+        author: authorEl.value.trim(),
+        status: statusEl.value || 'reading',
+        createdAt: Date.now()
+      });
+      titleEl.value = ''; authorEl.value = '';
+      saveState(); renderAll(); showToast(`已将《${title}》收入书架`);
+    }
+
+    function cycleBookStatus(bookId) {
+      const bk = state.books.find(b => b.id === bookId);
+      if (!bk) return;
+      const order = ['reading', 'finished', 'paused'];
+      bk.status = order[(order.indexOf(bk.status) + 1) % order.length];
+      saveState(); renderAll();
+    }
+
+    function deleteBook(bookId) {
+      const bk = state.books.find(b => b.id === bookId);
+      if (!bk) return;
+      state.logs.forEach(l => { if (l.bookId === bookId) { if (!l.bookTitleSnapshot) l.bookTitleSnapshot = bk.title; l.bookId = ''; } });
+      state.notes.forEach(n => { if (n.bookId === bookId) { if (!n.bookTitleSnapshot) n.bookTitleSnapshot = bk.title; n.bookId = ''; } });
+      state.books = state.books.filter(b => b.id !== bookId);
+      pendingDeleteKey = null;
+      saveState(); renderAll(); showToast(`已移出《${bk.title}》，历史记录快照完整保留`);
+    }
+
+    function deleteHabit(habitId) {
+      state.habits = state.habits.filter(h => h.id !== habitId);
+      Object.keys(state.habitChecks).forEach(dk => {
+        state.habitChecks[dk] = state.habitChecks[dk].filter(id => id !== habitId);
+      });
+      Object.keys(state.habitValues).forEach(dk => {
+        if (state.habitValues[dk]) delete state.habitValues[dk][habitId];
+      });
+      pendingDeleteKey = null;
+      saveState(); renderAll(); showToast('已删除该项日课');
+    }
+
+    /* === 渲染函数 === */
+    function renderBookSelectOptions(selectEl, includeAllOption) {
+      if (!selectEl) return;
+      const prev = selectEl.value;
+      const reading = state.books.filter(b => b.status === 'reading');
+      const others = state.books.filter(b => b.status !== 'reading');
+
+      let html = includeAllOption ? '<option value="all">全部书目</option>' : '<option value="">关联书目（可选）</option>';
+      if (reading.length) {
+        html += '<optgroup label="在读">';
+        reading.forEach(b => { html += `<option value="${escapeHtml(b.id)}">《${escapeHtml(b.title)}》</option>`; });
+        html += '</optgroup>';
+      }
+      if (others.length) {
+        html += '<optgroup label="已读 / 搁置">';
+        others.forEach(b => {
+          const st = b.status === 'finished' ? '已读' : '搁置';
+          html += `<option value="${escapeHtml(b.id)}">《${escapeHtml(b.title)}》(${st})</option>`;
+        });
+        html += '</optgroup>';
+      }
+      selectEl.innerHTML = html;
+      if (prev && Array.from(selectEl.options).some(o => o.value === prev)) selectEl.value = prev;
+    }
+
+    function renderHeaderDates() {
+      const now = new Date();
+      const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      const shortDate = `${now.getFullYear()}.${pad2(now.getMonth() + 1)}.${pad2(now.getDate())} ${weekdays[now.getDay()]}`;
+      document.getElementById('railDateLine').textContent = `ISSUE ${now.getFullYear()}.${pad2(now.getMonth() + 1)}`;
+      document.getElementById('mobileDateLine').textContent = shortDate;
+    }
+
+    function renderRailMetaAndShelf() {
+      const todayMins = getMinutesByDate(getTodayStr());
+      const k = computeKpis(getTodayStr());
+      document.getElementById('navMetaToday').textContent = `${todayMins}m`;
+      document.getElementById('navMetaCal').textContent = `${k.rate}%`;
+      document.getElementById('navMetaNotes').textContent = String(state.notes.length);
+      document.getElementById('navMetaBooks').textContent = String(state.books.length);
+
+      const readingBooks = state.books.filter(b => b.status === 'reading');
+      const wrap = document.getElementById('railShelfWrap');
+      if (!readingBooks.length) {
+        wrap.classList.add('hidden');
+      } else {
+        wrap.classList.remove('hidden');
+        document.getElementById('railShelfCount').textContent = `${readingBooks.length} 本`;
+        document.getElementById('railShelfList').innerHTML = readingBooks.slice(0, 3).map(b => {
+          const mins = state.logs.filter(l => l.bookId === b.id).reduce((s, l) => s + l.minutes, 0);
+          return `
+            <button class="rail-shelf-item" data-jump-tab="ledger">
+              <span class="rail-shelf-name">《${escapeHtml(b.title)}》</span>
+              <span class="rail-shelf-mins">${mins}m</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderKpis() {
+      const k = computeKpis(getTodayStr());
+      document.getElementById('kpiMonthHours').innerHTML = `${(k.monthMins / 60).toFixed(1)}<small>小时</small>`;
+      document.getElementById('kpiMonthSub').textContent = `本月共 ${k.monthMins} 分钟`;
+      document.getElementById('kpiYearTag').textContent = String(k.year);
+      document.getElementById('kpiYearHours').innerHTML = `${(k.yearMins / 60).toFixed(1)}<small>小时</small>`;
+      document.getElementById('kpiYearSub').textContent = `${k.year} 年已读 ${k.yearActiveDays} 天`;
+      document.getElementById('kpiMonthRate').innerHTML = `${k.rate}<small>%</small>`;
+      document.getElementById('kpiRateSub').textContent = `已达标 ${k.metDays}/${k.validDays} 天`;
+      document.getElementById('streakBadge').textContent = `连签 ${k.streak} 天`;
+    }
+
+    function renderHabitItemHtml(h, todayStr) {
+      const val = getHabitValue(todayStr, h);
+      const done = val >= h.target;
+      const pct = Math.min(100, Math.round((val / h.target) * 100));
+      const stats = getHabitStats(h);
+      const typeLabel = h.type === 'timer' ? '计时' : (h.type === 'count' ? '计数' : '打卡');
+
+      let controlsHtml = '';
+      if (h.type === 'check') {
+        controlsHtml = `
+          <div class="habit-actions">
+            <span class="habit-progress-text">${done ? '今日已完成' : '待完成'}</span>
+            <div class="habit-stepper">
+              <button class="btn btn-sm ${done ? 'btn-cinnabar' : 'btn-orange'}" data-habit-toggle="${escapeHtml(h.id)}">
+                ${done ? '✓ 已打卡' : '打卡完成'}
+              </button>
+              <button class="btn btn-ghost btn-sm" data-edit-habit="${escapeHtml(h.id)}">设置</button>
+            </div>
+          </div>
+        `;
+      } else {
+        controlsHtml = `
+          <div class="habit-bar-track"><div class="habit-bar-fill" style="width:${pct}%;"></div></div>
+          <div class="habit-actions">
+            <span class="habit-progress-text">${val} / ${h.target} ${escapeHtml(h.unit)}</span>
+            <div class="habit-stepper">
+              ${val > 0 ? `<button class="btn btn-ghost btn-sm" data-habit-delta="${escapeHtml(h.id)}" data-delta="-${h.step}">-${h.step}</button>` : ''}
+              <button class="btn btn-sm ${done ? 'btn-black' : 'btn-orange'}" data-habit-delta="${escapeHtml(h.id)}" data-delta="${h.step}">+${h.step}${escapeHtml(h.unit)}</button>
+              ${!done ? `<button class="btn btn-blue btn-sm" data-habit-complete="${escapeHtml(h.id)}">达标</button>` : ''}
+              <button class="btn btn-ghost btn-sm" data-edit-habit="${escapeHtml(h.id)}">改</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="habit-card hc-${escapeHtml(h.color)} ${done ? 'is-done' : ''}">
+          <div class="habit-head">
+            <div>
+              <div class="habit-title-row">
+                <span class="habit-name">${escapeHtml(h.name)}</span>
+                <span class="habit-type-tag">${typeLabel}</span>
+              </div>
+              ${h.note ? `<div class="habit-note-line">${escapeHtml(h.note)}</div>` : ''}
+            </div>
+            <div class="habit-stat-badge">连 <strong>${stats.streak}</strong> 天 · 本月 ${stats.monthDone} 次</div>
+          </div>
+          ${controlsHtml}
+        </div>
+      `;
+    }
+
+    function renderTodayView() {
+      const today = getTodayStr();
+      const mins = getMinutesByDate(today);
+      const goal = state.dailyGoalMins;
+      const overThreshold = Math.round(goal * 1.5);
+      const rest = isRestDay(today);
+
+      document.getElementById('todayMinsDisplay').innerHTML = `${mins}<span>分钟</span>`;
+      const fill = document.getElementById('todayProgressFill');
+      const seal = document.getElementById('todaySeal');
+      const hint = document.getElementById('todayGoalHint');
+      const restBtn = document.getElementById('toggleRestTodayBtn');
+
+      const pct = Math.min(100, Math.round((mins / goal) * 100));
+      fill.style.width = rest ? '100%' : `${pct}%`;
+
+      if (rest) {
+        fill.className = 'progress-fill rest';
+        seal.textContent = '休 · 免签';
+        seal.className = 'status-seal rest';
+        hint.textContent = '今日已盖休假免签章，不计入本月未达标天数';
+        restBtn.textContent = '取消休假';
+      } else if (mins >= overThreshold) {
+        fill.className = 'progress-fill over';
+        seal.textContent = '▲ 今日超额';
+        seal.className = 'status-seal over';
+        hint.textContent = `已超额完成 ${goal} 分钟目标（多读 ${mins - goal} 分钟）`;
+        restBtn.textContent = '休假免签';
+      } else if (mins >= goal) {
+        fill.className = 'progress-fill done';
+        seal.textContent = '■ 今日达标';
+        seal.className = 'status-seal done';
+        hint.textContent = `已完成每日 ${goal} 分钟目标（再读 ${overThreshold - mins} 分钟进超额）`;
+        restBtn.textContent = '休假免签';
+      } else {
+        fill.className = 'progress-fill';
+        seal.textContent = '● 修习中';
+        seal.className = 'status-seal';
+        hint.textContent = `每日目标 ${goal} 分钟 · 距达标还差 ${goal - mins} 分钟`;
+        restBtn.textContent = '休假免签';
+      }
+
+      renderBookSelectOptions(document.getElementById('logBookSelect'), false);
+      renderBookSelectOptions(document.getElementById('noteBookSelect'), false);
+
+      const logs = getLogsByDate(today);
+      document.getElementById('todayLogCount').textContent = `${logs.length} 笔`;
+      const logList = document.getElementById('todayLogList');
+      if (!logs.length) {
+        logList.innerHTML = '<div class="quiet-empty">今日尚未入账，点上方计时或快捷按钮即可记下。</div>';
+      } else {
+        logList.innerHTML = logs.map(l => {
+          const bkName = getBookTitleByIdOrSnap(l.bookId, l.bookTitleSnapshot);
+          const t = new Date(l.createdAt);
+          const timeStr = `${pad2(t.getHours())}:${pad2(t.getMinutes())}`;
+          return `
+            <div class="entry-item">
+              <div>
+                <span class="entry-min-badge">+${l.minutes} 分钟</span>
+                <div class="entry-meta">
+                  <span>${timeStr}</span>
+                  ${bkName ? `<span class="book-pill">《${escapeHtml(bkName)}》</span>` : ''}
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm" data-del-log="${escapeHtml(l.id)}">删除</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const habitsList = document.getElementById('todayHabitsList');
+      if (!state.habits.length) {
+        habitsList.innerHTML = '<div class="quiet-empty">除了每日阅读，也可以把练字、散步、写作、喝水等放进这里——支持按分钟、按次或单次打卡，点右上角「+ 新建日课」即可添加。</div>';
+      } else {
+        habitsList.innerHTML = state.habits.map(h => renderHabitItemHtml(h, today)).join('');
+      }
+
+      document.getElementById('composerTagGrid').innerHTML = state.tags.map(t => `
+        <button class="tag-slot-btn ${composerSlotId === t.id ? 'active' : ''}" data-composer-slot="${escapeHtml(t.id)}">
+          ${escapeHtml(t.name)}
+        </button>
+      `).join('');
+
+      const shelfEl = document.getElementById('todayReadingShelf');
+      const readingBooks = state.books.filter(b => b.status === 'reading');
+      if (!readingBooks.length) {
+        shelfEl.innerHTML = '<div class="quiet-empty">书架暂空，点右上角「管理书架」收入案头在读的书。</div>';
+      } else {
+        shelfEl.innerHTML = readingBooks.slice(0, 6).map(b => {
+          const totalMins = state.logs.filter(l => l.bookId === b.id).reduce((s, l) => s + l.minutes, 0);
+          return `
+            <div class="book-row">
+              <div class="book-info">
+                <div class="book-title">《${escapeHtml(b.title)}》</div>
+                <div class="book-sub">${b.author ? escapeHtml(b.author) + ' · ' : ''}已关联 ${totalMins} 分钟</div>
+              </div>
+              <span class="book-status-badge st-reading">在读</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const recentCard = document.getElementById('recentNotesCard');
+      const recentEl = document.getElementById('recentNotesList');
+      const recent = state.notes.slice(0, 3);
+      if (!recent.length) {
+        recentCard.classList.add('hidden');
+      } else {
+        recentCard.classList.remove('hidden');
+        recentEl.innerHTML = recent.map(n => renderNoteCardHtml(n, false)).join('');
+      }
+    }
+
+    function renderNoteCardHtml(n, showActions) {
+      const bkName = getBookTitleByIdOrSnap(n.bookId, n.bookTitleSnapshot);
+      const delKey = `note:${n.id}`;
+      const isConfirming = pendingDeleteKey === delKey;
+      return `
+        <div class="note-card">
+          <div class="note-top">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="note-tag-chip">${escapeHtml(getTagName(n.slotId))}</span>
+              ${bkName ? `<span class="book-pill">《${escapeHtml(bkName)}》</span>` : ''}
+            </div>
+            <span class="note-date">${escapeHtml(n.date)}</span>
+          </div>
+          <p class="note-body">${escapeHtml(n.content)}</p>
+          ${showActions ? `
+            <div class="note-footer">
+              <div class="btn-row">
+                <button class="btn btn-ghost btn-sm" data-copy-note="${escapeHtml(n.id)}">复制</button>
+                <button class="btn btn-ghost btn-sm" data-edit-note="${escapeHtml(n.id)}">编辑</button>
+              </div>
+              <div class="inline-confirm">
+                ${isConfirming
+                  ? `<button class="btn btn-cinnabar btn-sm" data-confirm-del-note="${escapeHtml(n.id)}">确认删除</button>
+                     <button class="btn btn-ghost btn-sm" data-cancel-confirm="1">取消</button>`
+                  : `<button class="btn btn-ghost btn-sm" data-ask-del="${escapeHtml(delKey)}">删除</button>`
+                }
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    /* === 双模月历 === */
+    function renderCalendarView() {
+      document.getElementById('calMonthTitle').textContent = `${calYear}年 ${calMonth + 1}月`;
+
+      const modeSel = document.getElementById('calModeSelect');
+      let modeHtml = '<option value="global">全局视图（阅读+日课+灵感）</option>';
+      modeHtml += '<option value="reading">单项：每日阅读</option>';
+      if (state.habits.length) {
+        modeHtml += '<optgroup label="单项：附加日课">';
+        state.habits.forEach(h => { modeHtml += `<option value="habit:${escapeHtml(h.id)}">${escapeHtml(h.name)}</option>`; });
+        modeHtml += '</optgroup>';
+      }
+      if (state.books.length) {
+        modeHtml += '<optgroup label="单项：按书目追踪">';
+        state.books.forEach(b => { modeHtml += `<option value="book:${escapeHtml(b.id)}">《${escapeHtml(b.title)}》</option>`; });
+        modeHtml += '</optgroup>';
+      }
+      modeSel.innerHTML = modeHtml;
+      if (Array.from(modeSel.options).some(o => o.value === calMode)) modeSel.value = calMode;
+      else { calMode = 'global'; modeSel.value = 'global'; }
+
+      const firstDay = new Date(calYear, calMonth, 1);
+      const lastDay = new Date(calYear, calMonth + 1, 0);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = lastDay.getDate();
+      const todayStr = getTodayStr();
+      const overThreshold = Math.round(state.dailyGoalMins * 1.5);
+
+      let cellsHtml = '';
+      for (let i = 0; i < startOffset; i++) cellsHtml += '<div class="cal-cell empty"></div>';
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${calYear}-${pad2(calMonth + 1)}-${pad2(d)}`;
+        const isToday = ds === todayStr;
+        const isSelected = ds === calSelectedDate;
+        const rest = isRestDay(ds);
+        const dayLogs = getLogsByDate(ds);
+        const mins = dayLogs.reduce((s, l) => s + l.minutes, 0);
+        const dayNotes = state.notes.filter(n => n.date === ds);
+        const dayHabitsDone = state.habits.filter(h => isHabitDone(ds, h));
+
+        let cellClass = 'cal-cell';
+        if (isToday) cellClass += ' today';
+        if (isSelected) cellClass += ' selected';
+
+        let stampHtml = '';
+        let dotsHtml = '';
+
+        if (calMode === 'global' || calMode === 'reading') {
+          if (rest) {
+            cellClass += ' rest-day';
+            stampHtml = '<span class="cal-stamp rest">休</span>';
+          } else if (mins >= overThreshold) {
+            cellClass += ' goal-over';
+            stampHtml = '<span class="cal-stamp over">▲</span>';
+          } else if (mins >= state.dailyGoalMins) {
+            cellClass += ' goal-met';
+            stampHtml = '<span class="cal-stamp met">■</span>';
+          } else if (mins > 0) {
+            stampHtml = `<span class="cal-stamp partial">${mins}m</span>`;
+          }
+          if (calMode === 'global') {
+            if (dayNotes.length) dotsHtml += '<span class="cal-dot"></span>';
+            if (dayHabitsDone.length) dotsHtml += '<span class="cal-dot habit"></span>';
+          }
+        } else if (calMode.startsWith('habit:')) {
+          const hid = calMode.slice(6);
+          const hb = state.habits.find(x => x.id === hid);
+          if (hb) {
+            const v = getHabitValue(ds, hb);
+            if (v >= hb.target) {
+              cellClass += ' habit-met';
+              stampHtml = hb.type === 'check' ? '<span class="cal-stamp habit">✓</span>' : `<span class="cal-stamp partial" style="color:var(--ink-primary);font-weight:700;">${v}</span>`;
+            } else if (v > 0) {
+              stampHtml = `<span class="cal-stamp partial">${v}</span>`;
+            }
+          }
+        } else if (calMode.startsWith('book:')) {
+          const bid = calMode.slice(5);
+          const bMins = dayLogs.filter(l => l.bookId === bid).reduce((s, l) => s + l.minutes, 0);
+          if (bMins > 0) {
+            cellClass += ' goal-met';
+            stampHtml = `<span class="cal-stamp partial" style="color:var(--m-cinnabar);font-weight:700;">${bMins}m</span>`;
+          }
+        }
+
+        cellsHtml += `
+          <button class="${cellClass}" data-cal-day="${ds}">
+            <span class="cal-day-num">${d}</span>
+            ${stampHtml}
+            <span class="cal-dots">${dotsHtml}</span>
+          </button>
+        `;
+      }
+
+      document.getElementById('calGrid').innerHTML = cellsHtml;
+      renderSelectedDayInspector();
+    }
+
+    function renderSelectedDayInspector() {
+      const ds = calSelectedDate;
+      const mins = getMinutesByDate(ds);
+      const rest = isRestDay(ds);
+      const overThreshold = Math.round(state.dailyGoalMins * 1.5);
+      document.getElementById('selectedDayTitle').textContent = `${ds} 记录`;
+      document.getElementById('toggleRestSelectedBtn').textContent = rest ? '取消休假章' : '盖休假免签章';
+
+      const statusText = rest ? '休假免签日' : (mins >= overThreshold ? '超额完成' : (mins >= state.dailyGoalMins ? '已达标' : '未达标'));
+      const doneHabits = state.habits.filter(h => isHabitDone(ds, h)).map(h => h.name);
+      const habitSummary = doneHabits.length ? ` · 附加日课完成：${doneHabits.join('、')}` : '';
+      document.getElementById('selectedDaySummary').textContent = `当日阅读 ${mins} 分钟 · 状态：${statusText}${habitSummary}`;
+
+      const logs = getLogsByDate(ds);
+      const logsEl = document.getElementById('selectedDayLogs');
+      if (!logs.length) {
+        logsEl.innerHTML = '<div class="quiet-empty">该日无阅读入账记录。</div>';
+      } else {
+        logsEl.innerHTML = logs.map(l => {
+          const bkName = getBookTitleByIdOrSnap(l.bookId, l.bookTitleSnapshot);
+          return `
+            <div class="entry-item">
+              <div>
+                <span class="entry-min-badge">+${l.minutes} 分钟</span>
+                ${bkName ? `<div class="entry-meta"><span class="book-pill">《${escapeHtml(bkName)}》</span></div>` : ''}
+              </div>
+              <button class="btn btn-ghost btn-sm" data-del-log="${escapeHtml(l.id)}">删除</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderBookSelectOptions(document.getElementById('calBackfillBook'), false);
+
+      const notes = state.notes.filter(n => n.date === ds);
+      document.getElementById('selectedDayNotes').innerHTML = notes.length
+        ? notes.map(n => renderNoteCardHtml(n, true)).join('')
+        : '<div class="quiet-empty">该日无灵感笔记。</div>';
+    }
+
+    /* === 灵感库 === */
+    function renderNotesView() {
+      renderBookSelectOptions(document.getElementById('notesBookFilter'), true);
+
+      const bar = document.getElementById('notesFilterTagBar');
+      let barHtml = `<button class="btn btn-sm ${notesFilterSlot === 'all' ? 'btn-black' : ''}" data-filter-slot="all">全部 (${state.notes.length})</button>`;
+      state.tags.forEach(t => {
+        const cnt = state.notes.filter(n => n.slotId === t.id).length;
+        barHtml += `<button class="btn btn-sm ${notesFilterSlot === t.id ? 'btn-black' : ''}" data-filter-slot="${escapeHtml(t.id)}">${escapeHtml(t.name)} (${cnt})</button>`;
+      });
+      bar.innerHTML = barHtml;
+
+      const kw = (document.getElementById('notesSearchInput').value || '').trim().toLowerCase();
+      const bookFilter = document.getElementById('notesBookFilter').value || 'all';
+
+      const filtered = state.notes.filter(n => {
+        if (notesFilterSlot !== 'all' && n.slotId !== notesFilterSlot) return false;
+        if (bookFilter !== 'all' && n.bookId !== bookFilter) return false;
+        if (kw) {
+          const bkName = getBookTitleByIdOrSnap(n.bookId, n.bookTitleSnapshot).toLowerCase();
+          const tagName = getTagName(n.slotId).toLowerCase();
+          if (!n.content.toLowerCase().includes(kw) && !bkName.includes(kw) && !tagName.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('notesCountHint').textContent = `显示 ${filtered.length} / 共 ${state.notes.length} 条记录`;
+      document.getElementById('allNotesList').innerHTML = filtered.length
+        ? filtered.map(n => renderNoteCardHtml(n, true)).join('')
+        : '<div class="empty-state">当前筛选条件下暂无灵感记录。</div>';
+    }
+
+    /* === 书架与账本 === */
+    function renderLedgerView() {
+      document.getElementById('shelfCountLabel').textContent = `${state.books.length} 本`;
+      document.getElementById('dailyGoalInput').value = state.dailyGoalMins;
+
+      const booksEl = document.getElementById('manageBooksList');
+      if (!state.books.length) {
+        booksEl.innerHTML = '<div class="empty-state">书架暂空，从上方收入你正在读的第一本书吧。</div>';
+      } else {
+        booksEl.innerHTML = state.books.map(b => {
+          const stMap = { reading: ['在读', 'st-reading'], finished: ['已读', 'st-finished'], paused: ['搁置', 'st-paused'] };
+          const [stText, stCls] = stMap[b.status] || stMap.reading;
+          const totalMins = state.logs.filter(l => l.bookId === b.id).reduce((s, l) => s + l.minutes, 0);
+          const delKey = `book:${b.id}`;
+          const isConfirming = pendingDeleteKey === delKey;
+          return `
+            <div class="book-row" style="align-items:flex-start;flex-direction:column;">
+              <div style="display:flex;width:100%;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div class="book-info">
+                  <div class="book-title">《${escapeHtml(b.title)}》</div>
+                  <div class="book-sub">
+                    <span class="book-status-badge ${stCls}">${stText}</span>
+                    ${b.author ? escapeHtml(b.author) + ' · ' : ''}累计 ${totalMins} 分钟
+                  </div>
+                </div>
+              </div>
+              <div class="btn-row" style="width:100%;justify-content:flex-end;">
+                <button class="btn btn-ghost btn-sm" data-cycle-book="${escapeHtml(b.id)}">切状态</button>
+                <button class="btn btn-ghost btn-sm" data-edit-book="${escapeHtml(b.id)}">编辑</button>
+                ${isConfirming
+                  ? `<button class="btn btn-cinnabar btn-sm" data-confirm-del-book="${escapeHtml(b.id)}">确认移出</button>
+                     <button class="btn btn-ghost btn-sm" data-cancel-confirm="1">取消</button>`
+                  : `<button class="btn btn-ghost btn-sm" data-ask-del="${escapeHtml(delKey)}">删除</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('ledgerTagPreview').innerHTML = state.tags.map((t, i) => `
+        <div class="tag-slot-btn" style="cursor:default;">
+          <span style="font-family:var(--font-mono);font-size:10px;opacity:0.6;">0${i + 1}</span> ${escapeHtml(t.name)}
+        </div>
+      `).join('');
+
+      const hbEl = document.getElementById('manageHabitsList');
+      if (!state.habits.length) {
+        hbEl.innerHTML = '<div class="quiet-empty">尚未新建附加日课，点右上角「+ 新建日课」可用模板快速创建。</div>';
+      } else {
+        hbEl.innerHTML = state.habits.map(h => {
+          const delKey = `habit:${h.id}`;
+          const isConfirming = pendingDeleteKey === delKey;
+          const desc = h.type === 'check' ? '单次打卡' : `目标 ${h.target} ${h.unit}（每次 +${h.step}）`;
+          return `
+            <div class="habit-card hc-${escapeHtml(h.color)}">
+              <div class="habit-head">
+                <div>
+                  <div class="habit-name">${escapeHtml(h.name)}</div>
+                  <div class="habit-note-line">${escapeHtml(desc)}${h.note ? ' · ' + escapeHtml(h.note) : ''}</div>
+                </div>
+                <div class="inline-confirm">
+                  <button class="btn btn-ghost btn-sm" data-edit-habit="${escapeHtml(h.id)}">编辑</button>
+                  ${isConfirming
+                    ? `<button class="btn btn-cinnabar btn-sm" data-confirm-del-habit="${escapeHtml(h.id)}">确认删</button>
+                       <button class="btn btn-ghost btn-sm" data-cancel-confirm="1">取消</button>`
+                    : `<button class="btn btn-ghost btn-sm" data-ask-del="${escapeHtml(delKey)}">删除</button>`
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      try {
+        const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
+        document.getElementById('storageUsageText').textContent = `${(bytes / 1024).toFixed(1)} KB / ~5 MB`;
+      } catch (e) {}
+
+      const clearWrap = document.getElementById('clearAllWrap');
+      clearWrap.innerHTML = pendingDeleteKey === 'clearAll'
+        ? `<span class="inline-confirm"><button class="btn btn-cinnabar btn-sm" id="confirmClearAllBtn">确认彻底清空</button><button class="btn btn-ghost btn-sm" data-cancel-confirm="1">取消</button></span>`
+        : '<button class="btn btn-danger-outline btn-sm" data-ask-del="clearAll">清空本机数据</button>';
+    }
+
+    function renderAll() {
+      renderHeaderDates();
+      renderRailMetaAndShelf();
+      renderBauhaus28();
+      renderKpis();
+      renderTodayView();
+      if (activeTab === 'calendar') renderCalendarView();
+      if (activeTab === 'notes') renderNotesView();
+      if (activeTab === 'ledger') renderLedgerView();
+    }
+
+    /* === 视图与主题切换 === */
+    function switchTab(tabName) {
+      checkDateRollover();
+      activeTab = tabName;
+      pendingDeleteKey = null;
+      ['today', 'calendar', 'notes', 'ledger'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+      });
+      if (tabName === 'calendar') renderCalendarView();
+      if (tabName === 'notes') renderNotesView();
+      if (tabName === 'ledger') renderLedgerView();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+      else document.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+      const meta = document.getElementById('metaThemeColor');
+      if (meta) meta.setAttribute('content', isDark ? '#0F1012' : '#191817');
+      document.getElementById('railThemeLabel').textContent = isDark ? '旧刊白日' : '松烟夜读';
+      document.getElementById('mobileThemeBtn').textContent = isDark ? '白日' : '夜读';
+    }
+
+    function toggleTheme() {
+      const curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(curr === 'dark' ? 'light' : 'dark');
+    }
+
+    /* === 模态框 === */
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function syncHabitModalFields() {
+      const type = document.getElementById('habitTypeSelect').value;
+      document.getElementById('habitNumericFields').classList.toggle('hidden', type === 'check');
+      const unitEl = document.getElementById('habitUnitInput');
+      if (type === 'timer' && (!unitEl.value || unitEl.value === '次' || unitEl.value === '杯')) unitEl.value = '分钟';
+      else if (type === 'count' && unitEl.value === '分钟') unitEl.value = '次';
+    }
+
+    function setHabitColorSelection(color) {
+      selectedHabitColor = color;
+      document.querySelectorAll('#habitColorPicker [data-hcolor]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-hcolor') === color);
+      });
+    }
+
+    function openHabitModal(habitId) {
+      const existing = habitId ? state.habits.find(h => h.id === habitId) : null;
+      document.getElementById('habitModalTitle').textContent = existing ? '编辑附加日课' : '新建附加日课';
+      document.getElementById('habitEditId').value = existing ? existing.id : '';
+      document.getElementById('habitNameInput').value = existing ? existing.name : '';
+      document.getElementById('habitTypeSelect').value = existing ? existing.type : 'timer';
+      document.getElementById('habitTargetInput').value = existing ? existing.target : 20;
+      document.getElementById('habitStepInput').value = existing ? existing.step : 10;
+      document.getElementById('habitUnitInput').value = existing ? existing.unit : '分钟';
+      document.getElementById('habitNoteInput').value = existing ? (existing.note || '') : '';
+      setHabitColorSelection(existing ? existing.color : 'orange');
+      syncHabitModalFields();
+      openModal('habitModal');
+    }
+
+    function saveHabitFromModal() {
+      const id = document.getElementById('habitEditId').value;
+      const name = document.getElementById('habitNameInput').value.trim();
+      if (!name) { showToast('请填写日课名称'); return; }
+      const type = document.getElementById('habitTypeSelect').value;
+      const target = type === 'check' ? 1 : Math.max(1, Math.round(Number(document.getElementById('habitTargetInput').value) || 1));
+      const step = type === 'check' ? 1 : Math.max(1, Math.round(Number(document.getElementById('habitStepInput').value) || 1));
+      const unit = type === 'check' ? '次' : (document.getElementById('habitUnitInput').value.trim() || '次');
+      const note = document.getElementById('habitNoteInput').value.trim();
+
+      if (id) {
+        const hb = state.habits.find(h => h.id === id);
+        if (hb) {
+          hb.name = name; hb.type = type; hb.target = target;
+          hb.step = step; hb.unit = unit; hb.color = selectedHabitColor; hb.note = note;
+        }
+        showToast(`已更新日课「${name}」`);
+      } else {
+        state.habits.push(normalizeHabit({ id: uid('hb'), name, type, target, step, unit, color: selectedHabitColor, note }));
+        showToast(`已添加日课「${name}」`);
+      }
+      saveState(); closeModal('habitModal'); renderAll();
+    }
+
+    function openTagEditorModal() {
+      document.getElementById('tagEditInputs').innerHTML = state.tags.map((t, idx) => `
+        <div class="form-field">
+          <label class="field-label" for="tagSlotInput_${idx}">槽位 0${idx + 1}（默认：${BRAND_CONFIG.defaultTags[idx].name}）</label>
+          <input type="text" id="tagSlotInput_${idx}" class="input-ctrl" maxlength="6" value="${escapeHtml(t.name)}" placeholder="2–6 个汉字" />
+        </div>
+      `).join('');
+      openModal('tagModal');
+    }
+
+    function saveCustomTags() {
+      const next = [];
+      for (let i = 0; i < 4; i++) {
+        const val = (document.getElementById(`tagSlotInput_${i}`).value || '').trim();
+        if (!val) { showToast(`槽位 0${i + 1} 不能为空`); return; }
+        next.push({ id: `slot_${i + 1}`, name: val.slice(0, 6) });
+      }
+      state.tags = next;
+      saveState(); closeModal('tagModal'); renderAll();
+      showToast('已更新 4 格自定义标签');
+    }
+
+    function resetDefaultTags() {
+      BRAND_CONFIG.defaultTags.forEach((t, idx) => {
+        const el = document.getElementById(`tagSlotInput_${idx}`);
+        if (el) el.value = t.name;
+      });
+    }
+
+    function openBookEditModal(bookId) {
+      const bk = state.books.find(b => b.id === bookId);
+      if (!bk) return;
+      document.getElementById('editBookId').value = bk.id;
+      document.getElementById('editBookTitleInput').value = bk.title;
+      document.getElementById('editBookAuthorInput').value = bk.author || '';
+      document.getElementById('editBookStatusSelect').value = bk.status || 'reading';
+      openModal('bookEditModal');
+    }
+
+    function saveBookEdit() {
+      const id = document.getElementById('editBookId').value;
+      const bk = state.books.find(b => b.id === id);
+      if (!bk) return;
+      const title = document.getElementById('editBookTitleInput').value.trim().replace(/^[《<]|[》>]$/g, '');
+      if (!title) { showToast('书名不能为空'); return; }
+      bk.title = title;
+      bk.author = document.getElementById('editBookAuthorInput').value.trim();
+      bk.status = document.getElementById('editBookStatusSelect').value;
+      state.logs.forEach(l => { if (l.bookId === bk.id) l.bookTitleSnapshot = bk.title; });
+      state.notes.forEach(n => { if (n.bookId === bk.id) n.bookTitleSnapshot = bk.title; });
+      saveState(); closeModal('bookEditModal'); renderAll();
+      showToast('已更新书目信息');
+    }
+
+    function openNoteEditModal(noteId) {
+      const n = state.notes.find(x => x.id === noteId);
+      if (!n) return;
+      document.getElementById('editNoteId').value = n.id;
+      const slotSel = document.getElementById('editNoteSlotSelect');
+      slotSel.innerHTML = state.tags.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join('');
+      slotSel.value = n.slotId;
+      const bkSel = document.getElementById('editNoteBookSelect');
+      renderBookSelectOptions(bkSel, false);
+      bkSel.value = n.bookId || '';
+      document.getElementById('editNoteContentInput').value = n.content;
+      openModal('noteEditModal');
+    }
+
+    function saveNoteEdit() {
+      const id = document.getElementById('editNoteId').value;
+      const n = state.notes.find(x => x.id === id);
+      if (!n) return;
+      const content = document.getElementById('editNoteContentInput').value.trim();
+      if (!content) { showToast('灵感内容不能为空'); return; }
+      const bookId = document.getElementById('editNoteBookSelect').value;
+      const bk = state.books.find(b => b.id === bookId);
+      n.slotId = document.getElementById('editNoteSlotSelect').value;
+      n.bookId = bk ? bk.id : '';
+      n.bookTitleSnapshot = bk ? bk.title : '';
+      n.content = content;
+      saveState(); closeModal('noteEditModal'); renderAll();
+      showToast('已保存修改');
+    }
+
+    /* === 1080×1440 Monocle 炭黑 × 暖琥珀橙 × 普鲁士蓝 杂志风日签 === */
+    function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+      const paragraphs = String(text || '').split(/\n+/);
+      const lines = [];
+      for (const p of paragraphs) {
+        let line = '';
+        for (const ch of p) {
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = ch;
+            if (lines.length >= maxLines) break;
+          } else { line = test; }
+        }
+        if (lines.length >= maxLines) break;
+        if (line) lines.push(line);
+        if (lines.length >= maxLines) break;
+      }
+      if (lines.length === maxLines && paragraphs.join('').length > lines.join('').length) {
+        lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
+      }
+      return lines;
+    }
+
+    function openPosterModal() {
+      checkDateRollover();
+      document.getElementById('posterDateSelect').value = getTodayStr();
+      posterForceTheme = null;
+      populatePosterNoteOptions();
+      drawPoster();
+      openModal('posterModal');
+    }
+
+    function populatePosterNoteOptions() {
+      const sel = document.getElementById('posterNoteSelect');
+      const ds = document.getElementById('posterDateSelect').value || getTodayStr();
+      const dayNotes = state.notes.filter(n => n.date === ds);
+      const recentNotes = state.notes.slice(0, 12);
+
+      let html = '<option value="auto">自动选取当日/最新灵感</option>';
+      html += '<option value="none">不放灵感摘录（纯数据版）</option>';
+      const seen = new Set();
+      [...dayNotes, ...recentNotes].forEach(n => {
+        if (seen.has(n.id)) return;
+        seen.add(n.id);
+        const preview = n.content.replace(/\s+/g, ' ').slice(0, 18);
+        html += `<option value="${escapeHtml(n.id)}">[${escapeHtml(getTagName(n.slotId))}] ${escapeHtml(preview)}</option>`;
+      });
+      sel.innerHTML = html;
+    }
+
+    function drawPoster() {
+      const canvas = document.getElementById('posterCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const sysDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const isDark = posterForceTheme ? posterForceTheme === 'dark' : sysDark;
+
+      const palette = isDark ? {
+        bg: '#111214',
+        card: '#1A1B1E',
+        ink: '#ECE6D8',
+        sub: '#ACA69A',
+        muted: '#7B766C',
+        line: 'rgba(236,230,216,0.16)',
+        black: '#0D0E0F',
+        blue: '#172A3A',
+        orange: '#F29124',
+        cinnabar: '#DC5C4B'
+      } : {
+        bg: '#EDE8DC',
+        card: '#FAF7F0',
+        ink: '#1B1C1E',
+        sub: '#535049',
+        muted: '#7F7A70',
+        line: 'rgba(25,24,23,0.16)',
+        black: '#191817',
+        blue: '#1D3549',
+        orange: '#EB8317',
+        cinnabar: '#C94332'
+      };
+
+      const ds = document.getElementById('posterDateSelect').value || getTodayStr();
+      const dt = parseDateStr(ds);
+      const weekdays = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      const cnWeek = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+      const mins = getMinutesByDate(ds);
+      const rest = isRestDay(ds);
+      const overThreshold = Math.round(state.dailyGoalMins * 1.5);
+      const kpi = computeKpis(ds);
+
+      const dayLogs = getLogsByDate(ds);
+      let bookTitle = '';
+      for (const l of dayLogs) {
+        const t = getBookTitleByIdOrSnap(l.bookId, l.bookTitleSnapshot);
+        if (t) { bookTitle = t; break; }
+      }
+      if (!bookTitle) {
+        const firstReading = state.books.find(b => b.status === 'reading');
+        if (firstReading) bookTitle = firstReading.title;
+      }
+
+      const noteChoice = document.getElementById('posterNoteSelect').value;
+      let chosenNote = null;
+      if (noteChoice === 'auto') chosenNote = state.notes.find(n => n.date === ds) || state.notes[0] || null;
+      else if (noteChoice !== 'none') chosenNote = state.notes.find(n => n.id === noteChoice) || null;
+
+      const padX = 80;
+
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 炭黑报头 + 暖琥珀橙底边
+      ctx.fillStyle = palette.black;
+      ctx.fillRect(0, 0, W, 276);
+      ctx.fillStyle = palette.orange;
+      ctx.fillRect(0, 276, W, 10);
+
+      ctx.fillStyle = palette.orange;
+      ctx.fillRect(padX, 56, 232, 38);
+      ctx.fillStyle = '#191817';
+      ctx.font = '700 22px Georgia, serif';
+      ctx.fillText(`ISSUE ${dt.getFullYear()}.${pad2(dt.getMonth() + 1)}`, padX + 18, 83);
+
+      ctx.fillStyle = 'rgba(247,243,234,0.72)';
+      ctx.font = '500 22px Georgia, serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${weekdays[dt.getDay()]} · ${cnWeek[dt.getDay()]}`, W - padX, 83);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#F7F3EA';
+      ctx.font = '700 68px "Songti SC", "STSong", "Noto Serif SC", serif';
+      ctx.fillText(BRAND_CONFIG.appName, padX, 192);
+
+      ctx.fillStyle = palette.orange;
+      ctx.font = '600 20px Georgia, serif';
+      ctx.fillText(BRAND_CONFIG.appEn, padX, 236);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#F7F3EA';
+      ctx.font = '700 100px "Songti SC", Georgia, serif';
+      ctx.fillText(pad2(dt.getDate()), W - padX, 206);
+      ctx.fillStyle = 'rgba(247,243,234,0.68)';
+      ctx.font = '500 24px Georgia, serif';
+      ctx.fillText(`${dt.getFullYear()} / ${pad2(dt.getMonth() + 1)}`, W - padX, 244);
+      ctx.textAlign = 'left';
+
+      // 主数据卡
+      const cardY = 336;
+      const cardH = 316;
+      ctx.fillStyle = palette.card;
+      ctx.fillRect(padX, cardY, W - padX * 2, cardH);
+      ctx.strokeStyle = palette.line;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(padX, cardY, W - padX * 2, cardH);
+      ctx.fillStyle = rest ? palette.muted : (mins >= overThreshold ? palette.cinnabar : (mins >= state.dailyGoalMins ? palette.orange : palette.blue));
+      ctx.fillRect(padX, cardY, W - padX * 2, 8);
+
+      ctx.fillStyle = palette.muted;
+      ctx.font = '600 24px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('当日阅读修习', padX + 44, cardY + 68);
+
+      ctx.fillStyle = palette.ink;
+      ctx.font = '700 112px "Songti SC", Georgia, serif';
+      ctx.fillText(String(mins), padX + 44, cardY + 194);
+      const numWidth = ctx.measureText(String(mins)).width;
+      ctx.fillStyle = palette.sub;
+      ctx.font = '500 32px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('分钟', padX + 58 + numWidth, cardY + 190);
+
+      const sealText = rest ? '休 · 免签' : (mins >= overThreshold ? '今日超额' : (mins >= state.dailyGoalMins ? '今日达标' : '修习中'));
+      const sealColor = rest ? palette.muted : (mins >= overThreshold ? palette.cinnabar : (mins >= state.dailyGoalMins ? palette.orange : palette.ink));
+      ctx.strokeStyle = sealColor;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(W - padX - 216, cardY + 58, 172, 64);
+      ctx.fillStyle = sealColor;
+      ctx.font = '700 30px "Songti SC", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(sealText, W - padX - 130, cardY + 101);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = palette.sub;
+      ctx.font = '500 26px -apple-system, "PingFang SC", sans-serif';
+      const bookLine = bookTitle ? `案头在读 · 《${bookTitle}》` : `每日阅读目标 · ${state.dailyGoalMins} 分钟`;
+      ctx.fillText(bookLine.slice(0, 28), padX + 44, cardY + 266);
+
+      // 三格普鲁士蓝指标条
+      const kpiY = 692;
+      const kpiH = 152;
+      const colW = (W - padX * 2) / 3;
+      ctx.fillStyle = palette.blue;
+      ctx.fillRect(padX, kpiY, W - padX * 2, kpiH);
+
+      const kpiItems = [
+        { label: `${kpi.month}月累计`, val: `${(kpi.monthMins / 60).toFixed(1)} h` },
+        { label: `${kpi.year}年累计`, val: `${(kpi.yearMins / 60).toFixed(1)} h` },
+        { label: `${kpi.month}月达成率`, val: `${kpi.rate}%` }
+      ];
+
+      ctx.strokeStyle = 'rgba(247,243,234,0.18)';
+      ctx.lineWidth = 2;
+      kpiItems.forEach((it, idx) => {
+        const cx = padX + colW * idx;
+        if (idx > 0) {
+          ctx.beginPath();
+          ctx.moveTo(cx, kpiY + 22);
+          ctx.lineTo(cx, kpiY + kpiH - 22);
+          ctx.stroke();
+        }
+        ctx.fillStyle = palette.orange;
+        ctx.font = '600 22px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(it.label, cx + 30, kpiY + 52);
+
+        ctx.fillStyle = '#F7F3EA';
+        ctx.font = '700 46px "Songti SC", Georgia, serif';
+        ctx.fillText(it.val, cx + 30, kpiY + 116);
+      });
+
+      // 灵感摘录区（粗暖橙竖线）
+      const quoteY = 908;
+      if (chosenNote) {
+        ctx.fillStyle = palette.orange;
+        ctx.fillRect(padX, quoteY, 8, 300);
+
+        ctx.fillStyle = isDark ? palette.orange : palette.blue;
+        ctx.font = '700 24px -apple-system, "PingFang SC", sans-serif';
+        const noteBook = getBookTitleByIdOrSnap(chosenNote.bookId, chosenNote.bookTitleSnapshot);
+        const tagLine = `「${getTagName(chosenNote.slotId)}」${noteBook ? ` · 《${noteBook}》` : ''}`;
+        ctx.fillText(tagLine.slice(0, 30), padX + 34, quoteY + 28);
+
+        ctx.fillStyle = palette.ink;
+        ctx.font = '500 34px "Songti SC", "STSong", serif';
+        const lines = wrapCanvasText(ctx, chosenNote.content, W - padX * 2 - 44, 5);
+        lines.forEach((line, idx) => {
+          ctx.fillText(line, padX + 34, quoteY + 90 + idx * 52);
+        });
+      } else {
+        ctx.fillStyle = palette.orange;
+        ctx.fillRect(padX, quoteY + 20, 8, 130);
+        ctx.fillStyle = palette.ink;
+        ctx.font = '600 34px "Songti SC", serif';
+        ctx.fillText('“日拱一卒，功不唐捐。”', padX + 34, quoteY + 76);
+        ctx.fillStyle = palette.sub;
+        ctx.font = '400 24px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(`连续达标 ${kpi.streak} 天 · 守住每日纸页时光`, padX + 34, quoteY + 130);
+      }
+
+      // 刊尾落款
+      const footY = H - 118;
+      ctx.strokeStyle = palette.line;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padX, footY);
+      ctx.lineTo(W - padX, footY);
+      ctx.stroke();
+
+      ctx.fillStyle = palette.muted;
+      ctx.font = '500 21px Georgia, serif';
+      ctx.fillText('KANLU PRESS · OFFLINE READING JOURNAL', padX, footY + 54);
+
+      const rightText = BRAND_CONFIG.studioName;
+      ctx.fillStyle = palette.ink;
+      ctx.font = '700 26px "Songti SC", serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(rightText, W - padX, footY + 55);
+      const rw = ctx.measureText(rightText).width;
+      ctx.textAlign = 'left';
+
+      const badgeSize = 32;
+      const bx = W - padX - rw - badgeSize - 14;
+      const by = footY + 30;
+      ctx.fillStyle = '#1D3549';
+      ctx.fillRect(bx, by, badgeSize, badgeSize);
+      ctx.strokeStyle = '#F7F3EA';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx + 6, by + 6, badgeSize - 12, badgeSize - 12);
+      ctx.fillStyle = '#EB8317';
+      ctx.fillRect(bx + 11, by + 12, 10, 9);
+
+      document.getElementById('posterPreviewImg').src = canvas.toDataURL('image/png');
+    }
+
+    /* === 导入导出 === */
+    function downloadBlob(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportJson() {
+      const ds = getTodayStr().replace(/-/g, '');
+      downloadBlob(`rikezhi-backup-${ds}.json`, JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
+      showToast('已导出 JSON 备份文件');
+    }
+
+    function importJsonFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          state = normalizeState(JSON.parse(e.target.result));
+          saveState(); renderAll();
+          showToast('已无损恢复备份数据');
+        } catch (err) {
+          showToast('JSON 格式解析失败，请确认文件完整');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function exportMarkdown() {
+      const ds = getTodayStr();
+      const kpi = computeKpis(ds);
+      const lines = [];
+      lines.push(`# ${BRAND_CONFIG.appName} · 阅读与日课档案`);
+      lines.push(`> 导出日期：${ds} ｜ 出品：${BRAND_CONFIG.studioName}`);
+      lines.push('');
+      lines.push('## 一、阅读统计概览');
+      lines.push(`- 每日阅读目标：${state.dailyGoalMins} 分钟`);
+      lines.push(`- 本月累计：${(kpi.monthMins / 60).toFixed(1)} 小时（${kpi.monthMins} 分钟）`);
+      lines.push(`- ${kpi.year} 年度累计：${(kpi.yearMins / 60).toFixed(1)} 小时（共 ${kpi.yearActiveDays} 天）`);
+      lines.push(`- 本月达成率：${kpi.rate}%（已达标 ${kpi.metDays}/${kpi.validDays} 天）`);
+      lines.push('');
+      lines.push('## 二、书架目录');
+      if (!state.books.length) lines.push('- （暂无书目）');
+      else {
+        const stLabel = { reading: '在读', finished: '已读', paused: '搁置' };
+        state.books.forEach(b => {
+          const mins = state.logs.filter(l => l.bookId === b.id).reduce((s, l) => s + l.minutes, 0);
+          lines.push(`- [${stLabel[b.status] || '在读'}] 《${b.title}》${b.author ? ' / ' + b.author : ''}（已读 ${mins} 分钟）`);
+        });
+      }
+      lines.push('');
+      lines.push('## 三、灵感与书摘');
+      if (!state.notes.length) lines.push('- （暂无灵感记录）');
+      else {
+        state.notes.forEach(n => {
+          const bk = getBookTitleByIdOrSnap(n.bookId, n.bookTitleSnapshot);
+          lines.push(`### ${n.date} · [${getTagName(n.slotId)}]${bk ? ` · 《${bk}》` : ''}`);
+          lines.push(n.content);
+          lines.push('');
+        });
+      }
+      lines.push('## 四、阅读打卡流水（最近 100 笔）');
+      state.logs.slice(0, 100).forEach(l => {
+        const bk = getBookTitleByIdOrSnap(l.bookId, l.bookTitleSnapshot);
+        lines.push(`- ${l.date}：+${l.minutes} 分钟${bk ? ` · 《${bk}》` : ''}`);
+      });
+
+      downloadBlob(`rikezhi-journal-${ds.replace(/-/g, '')}.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+      showToast('已导出 Markdown 阅读手账');
+    }
+
+    /* === 事件绑定 === */
+    function bindEvents() {
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      document.getElementById('railThemeBtn').addEventListener('click', toggleTheme);
+      document.getElementById('mobileThemeBtn').addEventListener('click', toggleTheme);
+
+      document.getElementById('railPosterBtn').addEventListener('click', openPosterModal);
+      document.getElementById('mobilePosterBtn').addEventListener('click', openPosterModal);
+      document.getElementById('openPosterFromAbout').addEventListener('click', openPosterModal);
+
+      document.getElementById('timerStartBtn').addEventListener('click', toggleTimer);
+      document.getElementById('timerResetBtn').addEventListener('click', resetTimer);
+      document.getElementById('timerFinishBtn').addEventListener('click', finishTimerAndLog);
+
+      document.querySelectorAll('[data-add-min]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          checkDateRollover();
+          const m = Number(btn.getAttribute('data-add-min'));
+          const bookId = document.getElementById('logBookSelect').value;
+          if (addReadingLog(getTodayStr(), m, bookId)) showToast(`已记入今日 +${m} 分钟`);
+        });
+      });
+
+      document.getElementById('submitLogBtn').addEventListener('click', () => {
+        checkDateRollover();
+        const minInput = document.getElementById('logMinutesInput');
+        const dateStr = document.getElementById('logDateInput').value || getTodayStr();
+        const bookId = document.getElementById('logBookSelect').value;
+        const minsVal = minInput.value;
+        if (addReadingLog(dateStr, minsVal, bookId)) {
+          minInput.value = '';
+          const isToday = dateStr === getTodayStr();
+          showToast(isToday ? `已记入今日 +${minsVal} 分钟` : `已补录 +${minsVal} 分钟至 ${dateStr}`);
+        }
+      });
+
+      document.getElementById('toggleRestTodayBtn').addEventListener('click', () => {
+        checkDateRollover();
+        toggleRestDay(getTodayStr());
+      });
+
+      document.getElementById('openNewHabitFromToday').addEventListener('click', () => openHabitModal(null));
+      document.getElementById('openNewHabitFromLedger').addEventListener('click', () => openHabitModal(null));
+      document.getElementById('habitTypeSelect').addEventListener('change', syncHabitModalFields);
+      document.getElementById('saveHabitModalBtn').addEventListener('click', saveHabitFromModal);
+      document.querySelectorAll('#habitColorPicker [data-hcolor]').forEach(btn => {
+        btn.addEventListener('click', () => setHabitColorSelection(btn.getAttribute('data-hcolor')));
+      });
+      document.querySelectorAll('#habitPresetChips [data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = HABIT_PRESETS[btn.getAttribute('data-preset')];
+          if (!p) return;
+          document.getElementById('habitNameInput').value = p.name;
+          document.getElementById('habitTypeSelect').value = p.type;
+          document.getElementById('habitTargetInput').value = p.target;
+          document.getElementById('habitStepInput').value = p.step;
+          document.getElementById('habitUnitInput').value = p.unit;
+          document.getElementById('habitNoteInput').value = p.note;
+          setHabitColorSelection(p.color);
+          syncHabitModalFields();
+        });
+      });
+
+      document.getElementById('saveNoteBtn').addEventListener('click', addNote);
+      document.getElementById('openTagModalFromToday').addEventListener('click', openTagEditorModal);
+      document.getElementById('openTagModalFromNotes').addEventListener('click', openTagEditorModal);
+      document.getElementById('openTagModalFromLedger').addEventListener('click', openTagEditorModal);
+      document.getElementById('saveTagsBtn').addEventListener('click', saveCustomTags);
+      document.getElementById('resetDefaultTagsBtn').addEventListener('click', resetDefaultTags);
+
+      document.getElementById('calPrevBtn').addEventListener('click', () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendarView(); });
+      document.getElementById('calNextBtn').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendarView(); });
+      document.getElementById('calTodayBtn').addEventListener('click', () => {
+        checkDateRollover();
+        const now = new Date();
+        calYear = now.getFullYear(); calMonth = now.getMonth(); calSelectedDate = getTodayStr();
+        renderCalendarView();
+      });
+      document.getElementById('calModeSelect').addEventListener('change', e => { calMode = e.target.value; renderCalendarView(); });
+      document.getElementById('toggleRestSelectedBtn').addEventListener('click', () => toggleRestDay(calSelectedDate));
+      document.getElementById('calBackfillBtn').addEventListener('click', () => {
+        const minsEl = document.getElementById('calBackfillMins');
+        const bkId = document.getElementById('calBackfillBook').value;
+        const val = minsEl.value;
+        if (addReadingLog(calSelectedDate, val, bkId)) { minsEl.value = ''; showToast(`已补录 +${val} 分钟至 ${calSelectedDate}`); }
+      });
+
+      document.getElementById('notesSearchInput').addEventListener('input', renderNotesView);
+      document.getElementById('notesBookFilter').addEventListener('change', renderNotesView);
+
+      document.getElementById('addBookBtn').addEventListener('click', addBook);
+      document.getElementById('saveBookEditBtn').addEventListener('click', saveBookEdit);
+      document.getElementById('saveNoteEditBtn').addEventListener('click', saveNoteEdit);
+      document.getElementById('saveGoalBtn').addEventListener('click', () => {
+        const v = Math.round(Number(document.getElementById('dailyGoalInput').value));
+        if (!Number.isFinite(v) || v < 5 || v > 600) { showToast('目标时长建议设在 5–600 分钟之间'); return; }
+        state.dailyGoalMins = v;
+        saveState(); renderAll();
+        showToast(`已将每日阅读目标更新为 ${v} 分钟`);
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', exportJson);
+      document.getElementById('importJsonTriggerBtn').addEventListener('click', () => document.getElementById('importJsonFile').click());
+      document.getElementById('importJsonFile').addEventListener('change', e => { importJsonFile(e.target.files[0]); e.target.value = ''; });
+      document.getElementById('exportMdBtn').addEventListener('click', exportMarkdown);
+
+      document.getElementById('copyWechatBtn').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(BRAND_CONFIG.wechatName); showToast(`已复制公众号名：${BRAND_CONFIG.wechatName}`); }
+        catch (e) { showToast(`微信公众号搜索：${BRAND_CONFIG.wechatName}`); }
+      });
+
+      document.getElementById('posterDateSelect').addEventListener('change', () => { populatePosterNoteOptions(); drawPoster(); });
+      document.getElementById('posterNoteSelect').addEventListener('change', drawPoster);
+      document.getElementById('posterThemeToggleBtn').addEventListener('click', () => {
+        const sysDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const curDark = posterForceTheme ? posterForceTheme === 'dark' : sysDark;
+        posterForceTheme = curDark ? 'light' : 'dark';
+        drawPoster();
+      });
+      document.getElementById('downloadPosterBtn').addEventListener('click', () => {
+        const canvas = document.getElementById('posterCanvas');
+        const ds = (document.getElementById('posterDateSelect').value || getTodayStr()).replace(/-/g, '');
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = `rikezhi-card-${ds}.png`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showToast('已触发日签下载');
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') { checkDateRollover(); renderTimer(); }
+      });
+      window.addEventListener('focus', () => { checkDateRollover(); renderTimer(); });
+      setInterval(checkDateRollover, 30000);
+
+      // 动态事件委托
+      document.body.addEventListener('click', async e => {
+        const t = e.target.closest('button');
+        if (!t) return;
+
+        if (t.hasAttribute('data-jump-tab')) { switchTab(t.getAttribute('data-jump-tab')); return; }
+
+        if (t.hasAttribute('data-jump-cal-day')) {
+          const ds = t.getAttribute('data-jump-cal-day');
+          const dt = parseDateStr(ds);
+          calYear = dt.getFullYear();
+          calMonth = dt.getMonth();
+          calSelectedDate = ds;
+          switchTab('calendar');
+          return;
+        }
+
+        if (t.hasAttribute('data-composer-slot')) { composerSlotId = t.getAttribute('data-composer-slot'); renderTodayView(); return; }
+        if (t.hasAttribute('data-filter-slot')) { notesFilterSlot = t.getAttribute('data-filter-slot'); renderNotesView(); return; }
+        if (t.hasAttribute('data-del-log')) { deleteReadingLog(t.getAttribute('data-del-log')); return; }
+
+        if (t.hasAttribute('data-habit-toggle')) {
+          checkDateRollover();
+          const hb = state.habits.find(x => x.id === t.getAttribute('data-habit-toggle'));
+          if (hb) {
+            const today = getTodayStr();
+            const done = isHabitDone(today, hb);
+            setHabitValue(today, hb, done ? 0 : hb.target);
+            showToast(done ? `已取消「${hb.name}」打卡` : `已完成「${hb.name}」`);
+          }
+          return;
+        }
+        if (t.hasAttribute('data-habit-delta')) {
+          checkDateRollover();
+          const hb = state.habits.find(x => x.id === t.getAttribute('data-habit-delta'));
+          const delta = Number(t.getAttribute('data-delta') || 0);
+          if (hb && delta) {
+            const today = getTodayStr();
+            const cur = getHabitValue(today, hb);
+            setHabitValue(today, hb, Math.max(0, cur + delta));
+          }
+          return;
+        }
+        if (t.hasAttribute('data-habit-complete')) {
+          checkDateRollover();
+          const hb = state.habits.find(x => x.id === t.getAttribute('data-habit-complete'));
+          if (hb) {
+            setHabitValue(getTodayStr(), hb, hb.target);
+            showToast(`「${hb.name}」今日已达标`);
+          }
+          return;
+        }
+        if (t.hasAttribute('data-edit-habit')) { openHabitModal(t.getAttribute('data-edit-habit')); return; }
+
+        if (t.hasAttribute('data-cal-day')) { calSelectedDate = t.getAttribute('data-cal-day'); renderCalendarView(); return; }
+        if (t.hasAttribute('data-cycle-book')) { cycleBookStatus(t.getAttribute('data-cycle-book')); return; }
+        if (t.hasAttribute('data-edit-book')) { openBookEditModal(t.getAttribute('data-edit-book')); return; }
+        if (t.hasAttribute('data-edit-note')) { openNoteEditModal(t.getAttribute('data-edit-note')); return; }
+        if (t.hasAttribute('data-copy-note')) {
+          const n = state.notes.find(x => x.id === t.getAttribute('data-copy-note'));
+          if (n) {
+            try { await navigator.clipboard.writeText(n.content); showToast('已复制该条灵感'); }
+            catch (err) { showToast('当前环境不支持自动复制'); }
+          }
+          return;
+        }
+        if (t.hasAttribute('data-ask-del')) { pendingDeleteKey = t.getAttribute('data-ask-del'); renderAll(); return; }
+        if (t.hasAttribute('data-cancel-confirm')) { pendingDeleteKey = null; renderAll(); return; }
+        if (t.hasAttribute('data-confirm-del-book')) { deleteBook(t.getAttribute('data-confirm-del-book')); return; }
+        if (t.hasAttribute('data-confirm-del-note')) { deleteNote(t.getAttribute('data-confirm-del-note')); return; }
+        if (t.hasAttribute('data-confirm-del-habit')) { deleteHabit(t.getAttribute('data-confirm-del-habit')); return; }
+        if (t.id === 'confirmClearAllBtn') {
+          state = createEmptyState(); pendingDeleteKey = null;
+          saveState(); resetTimer(); renderAll();
+          showToast('已清空本机所有数据');
+          return;
+        }
+      });
+    }
+
+    function initApp() {
+      document.title = `${BRAND_CONFIG.appName} · ${BRAND_CONFIG.studioName.replace(/\s+/g, '')}`;
+      document.getElementById('railAppTitle').textContent = BRAND_CONFIG.appName;
+      document.getElementById('mobileAppTitle').textContent = BRAND_CONFIG.appName;
+      document.getElementById('railColophon').innerHTML = `<strong>${BRAND_CONFIG.studioName}</strong><br/>100% 本地隐私 · ${BRAND_CONFIG.version}`;
+      document.getElementById('mobileColophon').textContent = `${BRAND_CONFIG.studioName} · 100% 本地存储 · ${BRAND_CONFIG.version}`;
+      document.getElementById('aboutVersionTag').textContent = BRAND_CONFIG.version;
+      document.getElementById('aboutBrandName').textContent = BRAND_CONFIG.studioName;
+      document.getElementById('aboutBrandSubtitle').textContent = BRAND_CONFIG.studioSub;
+      document.getElementById('copyWechatBtn').textContent = `复制公众号名：${BRAND_CONFIG.wechatName}`;
+
+      renderBrandLogoInto(document.getElementById('railLogoBox'));
+      renderBrandLogoInto(document.getElementById('mobileLogoBox'));
+      renderBrandLogoInto(document.getElementById('aboutLogoBox'));
+
+      const currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(currentTheme);
+
+      if (/MicroMessenger/i.test(navigator.userAgent || '')) {
+        const wxBanner = document.getElementById('wxBanner');
+        wxBanner.classList.add('show');
+        document.getElementById('wxBannerClose').addEventListener('click', () => wxBanner.classList.remove('show'));
+      }
+
+      document.getElementById('logDateInput').value = getTodayStr();
+
+      loadTimer(); renderTimer(); startTimerTick();
+      bindEvents(); renderAll();
+    }
+
+    initApp();
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      });
+    }
+  </script>
+</body>
+</html>
